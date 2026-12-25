@@ -59,6 +59,7 @@ func TestLintGates(t *testing.T) {
 		"internal/domain/c13/c13.go": blankImport("c13", "net/smtp"),
 		"internal/domain/c14/c14.go": blankImport("c14", "os/user"),
 		"internal/domain/c15/c15.go": blankImport("c15", "unsafe"),
+		"internal/ports/cli/c16.go":  blankImport("cli", "net/http"),
 
 		// Files a single lint run would not see: another build tag, another
 		// platform, a "generated" header.
@@ -89,6 +90,7 @@ func TestLintGates(t *testing.T) {
 		"internal/domain/c13/c13.go depguard":           true,
 		"internal/domain/c14/c14.go depguard":           true,
 		"internal/domain/c15/c15.go depguard":           true,
+		"internal/ports/cli/c16.go depguard":            true,
 		"internal/domain/t1/t1.go depguard":             true,
 		"internal/domain/t2/t2_linux_arm64.go depguard": true,
 		"internal/domain/t3/t3_darwin.go depguard":      true,

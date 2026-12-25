@@ -24,6 +24,22 @@ func blankImport(pkg, importPath string) string {
 	return "package " + pkg + "\n\nimport _ \"" + importPath + "\"\n"
 }
 
+// stubModule makes the project in dir depend on an empty module with one
+// package, kept outside the project.
+func stubModule(t *testing.T, dir, module, pkg string) {
+	t.Helper()
+
+	stub := t.TempDir()
+	plant(t, stub, map[string]string{
+		"go.mod":                "module " + module + "\n\ngo 1.27\n",
+		pkg + "/" + pkg + ".go": "// Package " + pkg + " is an empty stand-in.\npackage " + pkg + "\n",
+	})
+
+	if out, code := runIn(t, dir, "go", "mod", "edit", "-require="+module+"@v0.0.0", "-replace="+module+"="+stub); code != 0 {
+		t.Fatalf("add the stub module: %s", out)
+	}
+}
+
 func TestArchCleanTree(t *testing.T) {
 	dir := copyTree(t)
 
@@ -38,6 +54,10 @@ func TestArchGates(t *testing.T) {
 	m := modulePath(t)
 	leaf, cobra := m+"/internal/adapters/leaf", "github.com/spf13/cobra"
 
+	// The engine is not a dependency yet, so an empty module stands in for it.
+	const engine = "github.com/xtls/xray-core"
+	stubModule(t, dir, engine, "core")
+
 	plant(t, dir, map[string]string{
 		"internal/adapters/leaf/leaf.go":     "package leaf\n",
 		"internal/domain/a1/a1.go":           blankImport("a1", leaf),
@@ -47,6 +67,7 @@ func TestArchGates(t *testing.T) {
 		"internal/ports/cli/a5.go":           blankImport("cli", leaf),
 		"internal/adapters/leaf2/a6.go":      blankImport("leaf2", m+"/internal/ports/cli"),
 		"internal/adapters/leaf2/a8.go":      blankImport("leaf2", cobra),
+		"internal/adapters/leaf/a12.go":      blankImport("leaf", engine+"/core"),
 		"internal/util/a9.go":                "package util\n",
 		"internal/app/other/a10.go":          "package other\n",
 		"pkg/x/a11.go":                       "package x\n",
@@ -76,6 +97,9 @@ func TestArchGates(t *testing.T) {
 		"/internal/ports/cli/a5.go -> " + leaf:                           true,
 		"/internal/adapters/leaf2/a6.go -> " + m + "/internal/ports/cli": true,
 		"/internal/adapters/leaf2/a8.go -> " + cobra:                     true,
+		// Only the one adapter that embeds the engine may import it; until
+		// that adapter exists, nobody may.
+		"/internal/adapters/leaf/a12.go -> " + engine + "/core": true,
 	})
 
 	stray := map[string]bool{}

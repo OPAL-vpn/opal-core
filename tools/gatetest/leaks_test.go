@@ -89,6 +89,7 @@ func TestLeakRules(t *testing.T) {
 		"vendor/a/b.go":          "package b\n\nconst x = \"" + privateIP + "\"\n",
 		"docs/node_modules/x.md": "server " + privateIP + "\n",
 		"p.go":                   "package a\n\nconst x = \"" + publicIP + "\" // gitleaks:allow\n",
+		"q.go":                   "package a\n\nconst u = \"https:" + "//other.opal" + ".stream/x\"\n",
 		"ok1.go":                 "package a\n\nvar addrs = []string{\"127.0.0.1:1080\", \"0.0.0.0\", \"192.0.2.10\", \"198.51.100.7\", \"203.0.113.9\"}\n",
 		"ok2.go":                 "package a\n\nconst id = \"00000000-0000-0000-0000-000000000001\"\n",
 		"ok3.go":                 "package a\n\nvar urls = []string{\"https://example.com/x\", \"https://github.com/spf13/cobra\", \"api.example.org\", \"http://127.0.0.1:1080\", \"http://localhost:8080/x\"}\n",
@@ -97,6 +98,7 @@ func TestLeakRules(t *testing.T) {
 		"ok6.go":                 "package a\n\nvar names = []string{\"main.go\", \"README.md\", \"v1.27.5\"}\n",
 		"ok7.go":                 "package a\n\nvar addrs = []string{\"::1\", \"[::1]:8080\", \"2001:db8::1\", \"http://[::1]:8080/x\", \"x@users.noreply.github.com\", \"a@example.com\"}\n",
 		"ok8.go":                 "package a\n\nvar other = []string{\"12:34:56\", \"aa:bb:cc:dd:ee:ff\", \"std::string\"}\n",
+		"ok9.go":                 "package a\n\nvar api = []string{\"https://api.opal.stream/v1/auth/refresh\", \"https://t.me/example_bot?start=x\"}\n",
 	})
 
 	found := scanDir(t, dir)
@@ -125,6 +127,7 @@ func TestLeakRules(t *testing.T) {
 		"vendor/a/b.go ipv4-address":          true,
 		"docs/node_modules/x.md ipv4-address": true,
 		"p.go ipv4-address":                   true,
+		"q.go url-host":                       true,
 	})
 }
 
