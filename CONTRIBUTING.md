@@ -36,7 +36,8 @@ A pull request is ready when the output of `make check` is green.
 
 ## Order of work
 
-1. The acceptance test in `test/acceptance/` says what is promised.
+1. The acceptance test in `test/acceptance/` says what is promised. The
+   scenarios are set by the owner; a contributor implements them.
 2. The domain: the rule itself, with types that cannot hold an invalid state.
 3. The application: one command or query in one file.
 4. The port and the adapters.
@@ -69,6 +70,9 @@ documents or commit messages. Use the ranges and names reserved for examples:
 switch it off: an inline "allow" comment is ignored and an ignore file is
 refused. A host that is truly harmless goes into the allowlist in
 `.gitleaks.toml`, which is a protected file.
+
+Of Opal itself only `api.opal.stream` and the paths of its API may appear.
+Nothing else about how the service is built belongs in this repository.
 
 Test data is always invented.
 

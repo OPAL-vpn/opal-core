@@ -12,5 +12,6 @@ Do not open a public issue for a vulnerability.
 
 Issues, pull requests and discussions are public. Never paste credentials,
 tokens, keys, configuration files with real addresses, or links that grant
-access to an account. If you did, treat the value as compromised and replace
+access to an account. A subscription link is such a link: whoever has it has
+the subscription. If you did, treat the value as compromised and replace
 it: deleting the comment does not take it back.

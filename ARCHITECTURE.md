@@ -25,6 +25,58 @@ adapter. Between them is the logic, split into the application and the domain.
 An interface is declared next to the code that uses it, not next to the code
 that implements it.
 
+## Packages
+
+Only the `version` scenario exists today. This is where the rest will live;
+a package appears together with the first scenario that needs it.
+
+```
+cmd/opal/main.go          the assembly, the only place where things are wired
+internal/domain/
+    session/              a sign-in in progress, a session
+    subscription/         a subscription and its profiles
+    connection/           a connection and the local proxy it listens on
+    probe/                a step, a pipeline, a result
+internal/app/command/     commands: change state, return only an error
+internal/app/query/       queries: read and change nothing
+internal/ports/
+    cli/                  parsing of commands, output
+    run/                  the body of the background process
+    statussock/           the status stream, for other programs to read
+internal/adapters/
+    opalapi/              the HTTPS client of the Opal API
+    xray/                 the engine; the only package that imports xray-core
+    store/                files on disk
+    service/              the service manager: systemd, later launchd
+    statusclient/         a reader of the status stream
+```
+
+A secret — a token, the data of a profile — is kept in a type that prints and
+serialises as a placeholder. Only an explicit method returns the real value.
+
+## The engine port
+
+The application declares what it needs from a proxy engine and knows nothing
+else about it:
+
+```go
+type Engine interface {
+	Start(ctx context.Context, p subscription.Profile, in connection.Proxy) (Running, error)
+}
+
+type Running interface {
+	Endpoint() connection.Proxy // the local addresses actually in use
+	Done() <-chan error         // closed when the engine has stopped
+	Stop(ctx context.Context) error
+}
+```
+
+A profile is opaque to the domain: a name, a format label and bytes. Only the
+engine adapter reads them. The interface does not say whether the engine runs
+inside the process or as a separate program. See
+[0007](docs/decisions/0007-hide-the-engine-behind-a-port.md) and
+[0008](docs/decisions/0008-embed-xray-core-in-one-adapter.md).
+
 ## Who may import whom
 
 Outer layers know the inner ones, never the reverse. When an inner layer needs
@@ -50,7 +102,8 @@ The machine-readable form of this table is `.go-arch-lint.yml`.
 | The domain and the application do not import the standard packages for the network, the disk, processes, logging and randomness listed in `.golangci.yml` | `make lint` (depguard) |
 | Only adapters, the assembly and tests call the clock functions listed in `.golangci.yml` | `make lint` (forbidigo) |
 | Only the assembly uses the standard streams, the global loggers and `os.Exit` | `make lint` (forbidigo) |
-| A port does not start programs | `make lint` (depguard) |
+| A port does not start programs and does not import `net/http` | `make lint` (depguard) |
+| The proxy engine is imported by one adapter; until that adapter exists, by nobody | `make arch` (`vendors`, `canUse`) |
 | The rules above hold on every target platform and under every build tag in use | `make lint` runs once per platform and once with the `gates` tag |
 | A linter is silenced only by name and with a reason | `make lint` (nolintlint) |
 | The layer rules are never silenced in the domain and the application | `make test` (`tools/gatetest`) |

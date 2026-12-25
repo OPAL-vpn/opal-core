@@ -35,3 +35,14 @@ Status: accepted
 
 - [0001. Record architecture decisions](0001-record-architecture-decisions.md)
 - [0002. Layer the code as ports and adapters](0002-layer-the-code-as-ports-and-adapters.md)
+- [0003. Keep the connection alive with the service manager](0003-keep-the-connection-alive-with-the-service-manager.md)
+- [0004. Publish status over a read-only socket](0004-publish-status-over-a-read-only-socket.md)
+- [0005. Let probes choose the profile](0005-let-probes-choose-the-profile.md)
+- [0006. Describe probe pipelines in Go](0006-describe-probe-pipelines-in-go.md)
+- [0007. Hide the engine behind a port](0007-hide-the-engine-behind-a-port.md)
+- [0008. Embed xray-core in one adapter](0008-embed-xray-core-in-one-adapter.md)
+- [0009. Store tokens in a private file](0009-store-tokens-in-a-private-file.md)
+- [0010. Speak English and keep text in ports](0010-speak-english-and-keep-text-in-ports.md)
+
+Records 0003–0010 were accepted with the design, before the code. The stages
+in the [README](../../README.md) carry them out one by one.
