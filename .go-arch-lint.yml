@@ -1,0 +1,38 @@
+# The layer map: which part of the program may import which.
+# Checked by `make arch`. ARCHITECTURE.md explains it in words.
+version: 3
+
+allow:
+  # A library is usable only where `canUse` names it.
+  depOnAnyVendor: false
+  # Deep scan rejects handing an adapter to a use case that asks for an
+  # interface. That hand-over is how this architecture works, so it is off.
+  deepScan: false
+
+components:
+  main:       { in: cmd/* }
+  domain:     { in: internal/domain/** }
+  app:        { in: internal/app }
+  command:    { in: internal/app/command/** }
+  query:      { in: internal/app/query/** }
+  ports:      { in: internal/ports/** }
+  adapters:   { in: internal/adapters/** }
+  acceptance: { in: test/acceptance/** }
+  gatetest:   { in: tools/gatetest/** }
+
+vendors:
+  cobra: { in: github.com/spf13/cobra }
+
+deps:
+  # A layer may import its own packages: without that, a test in package
+  # x_test could not import package x.
+  # The program is assembled in main, so it sees everything.
+  main:       { anyProjectDeps: true }
+  domain:     { mayDependOn: [domain] }
+  app:        { mayDependOn: [app, command, query] }
+  command:    { mayDependOn: [command, domain] }
+  query:      { mayDependOn: [query, domain] }
+  ports:      { mayDependOn: [ports, app, command, query, domain], canUse: [cobra] }
+  adapters:   { mayDependOn: [adapters, command, query, domain] }
+  # Acceptance tests assemble the program with fake adapters.
+  acceptance: { anyProjectDeps: true }

@@ -1,0 +1,133 @@
+# Linters. The layer map lives in .go-arch-lint.yml; this file adds what that
+# tool cannot see: standard library packages and calls a layer must not use.
+version: "2"
+
+# `make lint` runs this once per target platform and once with the `gates`
+# build tag: a single run would not see files meant for another platform.
+run:
+  relative-path-mode: gomod
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - cyclop
+    - depguard
+    - errorlint
+    - forbidigo
+    - funlen
+    - gosec
+    - noctx
+    - nolintlint
+
+  settings:
+    cyclop:
+      max-complexity: 10
+
+    funlen:
+      lines: 60
+      statements: 40
+
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+      allow-unused: false
+
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pattern: ^time\.(Now|Since|Until|After|AfterFunc|Tick|NewTimer|NewTicker|Sleep|LoadLocation)$
+          msg: only adapters, main and tests touch the clock; everything else receives the moment as a value
+        - pattern: ^fmt\.Print(f|ln)?$
+          msg: write to the io.Writer you were given
+        - pattern: ^print(ln)?$
+          msg: write to the io.Writer you were given
+        - pattern: ^os\.(Stdout|Stderr|Stdin|Exit)$
+          msg: the standard streams and the exit code belong to main
+        - pattern: ^log\.(Print|Fatal|Panic)(f|ln)?$
+          msg: the global logger writes past the writers you were given
+        - pattern: ^log/slog\.(Debug|Info|Warn|Error|Log|LogAttrs)(Context)?$
+          msg: the global logger writes past the writers you were given
+
+    depguard:
+      rules:
+        # The domain and the application do no input or output.
+        core:
+          list-mode: lax
+          files:
+            - "**/internal/domain/**"
+            - "**/internal/app/**"
+            - "!$test"
+          # A deny list, not an allowlist: it names the standard packages
+          # that reach outside the program. Entries match by prefix.
+          allow:
+            - net/netip
+          deny:
+            - pkg: net
+              desc: the network belongs to adapters
+            - pkg: os
+              desc: files, environment and processes belong to adapters
+            - pkg: syscall
+              desc: system calls belong to adapters
+            - pkg: database/sql
+              desc: storage belongs to adapters
+            - pkg: io/ioutil
+              desc: files belong to adapters
+            - pkg: path/filepath
+              desc: file system paths belong to adapters
+            - pkg: log
+              desc: return an error or a value; logging belongs to ports and adapters
+            - pkg: math/rand
+              desc: randomness is an input; take it as an argument or through an interface
+            - pkg: crypto/rand
+              desc: randomness is an input; take it as an argument or through an interface
+            - pkg: hash/maphash
+              desc: its seed is random; the result differs between runs
+            - pkg: crypto/tls
+              desc: the network belongs to adapters
+            - pkg: flag
+              desc: arguments are parsed by ports
+            - pkg: runtime
+              desc: the environment the program runs in is not business logic
+            - pkg: plugin
+              desc: loading code belongs to adapters
+            - pkg: unsafe
+              desc: the domain and the application stay within the type system
+
+        # A port turns input into calls to the application, nothing more.
+        ports:
+          list-mode: lax
+          files:
+            - "**/internal/ports/**"
+          deny:
+            - pkg: os/exec
+              desc: running programs belongs to adapters
+
+  exclusions:
+    # A "generated" header must not hide a file from the linters.
+    generated: disable
+    rules:
+      # Tests are long tables, start tools and write temporary files.
+      - path: _test\.go$
+        linters:
+          - funlen
+          - gosec
+      # Adapters, main and tests may touch the clock.
+      - path: ^(internal/adapters|cmd)/|_test\.go$
+        linters:
+          - forbidigo
+        text: time\.
+      # main owns the standard streams and the exit code.
+      - path: ^cmd/
+        linters:
+          - forbidigo
+        text: os\.

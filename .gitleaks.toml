@@ -1,0 +1,96 @@
+# Leak rules. Run by `make leaks`, next to the scanner's built-in secret rules.
+#
+# These rules are an allowlist for what can point at someone's
+# infrastructure: an address, a host name or an identifier is a finding unless
+# it is listed here as harmless. There is no way to silence a single line; to
+# allow a new host, add it to the host allowlist at the bottom.
+#
+# The regular expression engine is RE2: no lookahead. ARCHITECTURE.md lists
+# what these rules do not see.
+
+title = "leak rules"
+
+[[rules]]
+id = "ipv4-address"
+description = "An IPv4 address outside the loopback and documentation ranges"
+regex = '''\b(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\b'''
+
+[[rules.allowlists]]
+description = "Loopback, the unspecified address and the documentation ranges"
+regexes = [
+    '''^127\.''',
+    '''^0\.0\.0\.0$''',
+    '''^192\.0\.2\.''',
+    '''^198\.51\.100\.''',
+    '''^203\.0\.113\.''',
+]
+
+[[rules]]
+id = "ipv6-address"
+description = "An IPv6 address outside the loopback and documentation ranges"
+regex = '''(?i)\b(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}\b|\b(?:[0-9a-f]{1,4}:){1,6}:(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,5})?|::(?:[0-9a-f]{1,4}:){0,5}[0-9a-f]{1,4}\b'''
+
+[[rules.allowlists]]
+description = "Loopback and the documentation range"
+regexes = ['''^::1$''', '''(?i)^2001:db8:''']
+
+[[rules]]
+id = "uuid"
+description = "A UUID that is not an obvious placeholder"
+regex = '''(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b'''
+
+[[rules.allowlists]]
+description = "Placeholders: zeros with a two-digit tail"
+regexes = ['''(?i)^00000000-0000-0000-0000-0000000000[0-9a-f]{2}$''']
+
+[[rules]]
+id = "proxy-share-link"
+description = "A proxy share link"
+regex = '''(?i)\b(?:vless|vmess|trojan|ssr?|hysteria2?|hy2|tuic|wireguard)://[^\s"'`]+'''
+
+[[rules]]
+id = "url-host"
+description = "A URL whose host is not on the allowlist"
+regex = '''(?i)\b[a-z][a-z0-9+.-]*://(?:[^\s/@"'<>]*@)?(\[[0-9a-f:.]+\]|[a-z0-9-]+(?:\.[a-z0-9-]+)*)'''
+secretGroup = 1
+
+[[rules]]
+id = "email-address"
+description = "An e-mail address whose host is not on the allowlist"
+regex = '''(?i)[a-z0-9._%+-]+@((?:[a-z0-9-]+\.)+[a-z]{2,})\b'''
+secretGroup = 1
+
+[[rules]]
+id = "hostname-go-string"
+description = "A Go string that is a host name not on the allowlist"
+path = '''\.go$'''
+regex = '''(?i)["`]((?:[a-z0-9-]+\.)+(?:com|net|org|io|dev|app|ru|su|me|cc|pro|top|xyz|info|site|online|stream|cloud|tech|host|space|live|link))(?::[0-9]{1,5})?["`]'''
+secretGroup = 1
+
+[[rules]]
+id = "hostname-text"
+description = "A host name not on the allowlist in a document, config or script"
+path = '''(?i)(?:\.(?:md|ya?ml|json|toml|txt|sh|env|conf|cfg|ini|xml|html|csv|py|service)|\.env\.[^/]+|(?:^|/)(?:Makefile|Dockerfile)[^/]*)$'''
+regex = '''(?i)\b((?:[a-z0-9-]+\.)+(?:com|net|org|io|dev|app|ru|su|me|cc|pro|top|xyz|info|site|online|stream|cloud|tech|host|space|live|link))\b'''
+secretGroup = 1
+
+# The host allowlist, shared by the host rules.
+[[allowlists]]
+description = "Hosts that say nothing about anyone's infrastructure"
+targetRules = ["url-host", "email-address", "hostname-go-string", "hostname-text"]
+regexes = [
+    # Reserved for examples and tests.
+    '''(?i)^(?:[a-z0-9-]+\.)*example\.(?:com|org|net)$''',
+    '''(?i)^(?:[a-z0-9-]+\.)*(?:example|test|invalid|localhost)$''',
+    # Loopback and documentation addresses used as a URL host.
+    '''^127\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$''',
+    '''^0\.0\.0\.0$''',
+    '''^192\.0\.2\.[0-9]{1,3}$''',
+    '''^198\.51\.100\.[0-9]{1,3}$''',
+    '''^203\.0\.113\.[0-9]{1,3}$''',
+    '''(?i)^\[(?:::1|2001:db8:[0-9a-f:]*)\]$''',
+    # Where the code, the tools and the references live.
+    '''(?i)^(?:github\.com|api\.github\.com|docs\.github\.com|users\.noreply\.github\.com|raw\.githubusercontent\.com)$''',
+    '''(?i)^(?:golang\.org|go\.dev|pkg\.go\.dev|proxy\.golang\.org|sum\.golang\.org|golangci-lint\.run)$''',
+    '''(?i)^(?:adr\.github\.io|www\.conventionalcommits\.org|threedots\.tech|matklad\.github\.io|mozilla\.org|www\.mozilla\.org)$''',
+]

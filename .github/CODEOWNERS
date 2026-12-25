@@ -1,0 +1,12 @@
+# Files that decide what gets checked. A change to any of them needs the
+# owner's review: whoever writes the code must not be able to relax the checks.
+/.github/          @Cyber-Zhaba
+/.go-arch-lint.yml @Cyber-Zhaba
+/.golangci.yml     @Cyber-Zhaba
+/.gitleaks.toml    @Cyber-Zhaba
+/Makefile          @Cyber-Zhaba
+/go.mod            @Cyber-Zhaba
+/go.sum            @Cyber-Zhaba
+/scripts/          @Cyber-Zhaba
+/tools/            @Cyber-Zhaba
+/test/acceptance/  @Cyber-Zhaba
