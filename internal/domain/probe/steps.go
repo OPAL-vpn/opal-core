@@ -3,6 +3,7 @@ package probe
 import (
 	"context"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/OPAL-vpn/opal-core/internal/domain/fault"
@@ -13,8 +14,9 @@ import (
 const ErrNoRequest = fault.Code("probe-without-request")
 
 // Step takes the candidates that are still in the running and returns those
-// that stay. It does not change the slice it was given. A step with impossible
-// settings is a mistake in the program, so building one panics.
+// that stay. It does not change the slice it was given. Impossible settings, such
+// as zero repeats or a status code of 0, are a mistake in the program: building
+// such a step panics.
 type Step interface {
 	Run(ctx context.Context, net Requester, in []Candidate) ([]Candidate, error)
 }
@@ -27,7 +29,8 @@ func HTTP(url string, options ...HTTPOption) Step {
 		set(&r)
 	}
 
-	must(r.URL != "", "HTTP needs a URL")
+	must(strings.HasPrefix(url, "http://") || strings.HasPrefix(url, "https://"), "HTTP needs a URL with http:// or https://")
+	must(r.Expect >= 100 && r.Expect <= 599, "HTTP needs a status code from 100 to 599")
 	must(r.Timeout > 0, "HTTP needs time to wait for an answer")
 
 	return httpStep{request: r}

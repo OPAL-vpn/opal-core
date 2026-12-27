@@ -24,6 +24,10 @@ type Request struct {
 
 // Requester makes requests through profiles, connected or not. The domain does
 // not touch the network, so an adapter provides this.
+//
+// If a profile needs something running first, such as an engine, keep it running
+// between requests: Repeat counts on the first request alone paying for the
+// start. Whoever created the Requester closes it after the pipeline.
 type Requester interface {
 	// Request makes one request and returns how long it took. Any error means
 	// that the request is lost; so do another status code and a timeout.

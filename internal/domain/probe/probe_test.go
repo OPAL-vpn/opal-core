@@ -3,6 +3,7 @@ package probe_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math"
 	"slices"
 	"testing"
@@ -187,6 +188,9 @@ func TestCancelIsNotFailure(t *testing.T) {
 		if !errors.Is(err, context.Canceled) || got != nil {
 			t.Errorf("%s: got %v, error %v", name, names(got), err)
 		}
+		if net.deaf {
+			t.Errorf("%s: a request in flight was not told about the cancellation", name)
+		}
 		if net.made != 2 {
 			t.Errorf("%s: %d requests were made, want none after the cancellation", name, net.made)
 		}
@@ -197,12 +201,15 @@ func TestCancelIsNotFailure(t *testing.T) {
 type cancelling struct {
 	made, after int
 	cancel      func()
+	// deaf means that a request did not see the cancellation.
+	deaf bool
 }
 
-func (c *cancelling) Request(context.Context, subscription.Profile, probe.Request) (time.Duration, error) {
+func (c *cancelling) Request(ctx context.Context, _ subscription.Profile, _ probe.Request) (time.Duration, error) {
 	c.made++
 	if c.made == c.after {
 		c.cancel()
+		c.deaf = ctx.Err() == nil
 	}
 
 	return ms, nil
@@ -211,6 +218,8 @@ func (c *cancelling) Request(context.Context, subscription.Profile, probe.Reques
 func TestImpossibleStepsPanic(t *testing.T) {
 	for name, build := range map[string]func(){
 		"no URL":           func() { probe.HTTP("") },
+		"not a URL":        func() { probe.HTTP("example.com") },
+		"no such status":   func() { probe.HTTP(target, probe.Expect(0)) },
 		"no time":          func() { probe.HTTP(target, probe.Timeout(0)) },
 		"repeat nothing":   func() { probe.Repeat(0) },
 		"loss in percent":  func() { probe.Repeat(3, probe.MaxLoss(34)) },
@@ -239,6 +248,39 @@ func TestStepsLeaveTheirInputAlone(t *testing.T) {
 	}
 	if !slices.Equal(names(in), []string{"slow", "fast"}) {
 		t.Errorf("Keep sorted the list it was given: %v", names(in))
+	}
+}
+
+func TestStepsLeaveEarlierMeasurementsAlone(t *testing.T) {
+	net := &network{answers: map[string][]time.Duration{"p": {ms, 5 * ms, 5 * ms, 80 * ms, 80 * ms}}}
+	in := run(t, net, probe.Pipeline{probe.HTTP(target), probe.Repeat(2)}, "p")
+
+	if _, err := probe.Repeat(2).Run(t.Context(), net, in); err != nil {
+		t.Fatal(err)
+	}
+	if median, _ := in[0].Median(); median != 5*ms {
+		t.Errorf("a later step changed the median from 5ms to %v", median)
+	}
+}
+
+func TestKeepLeavesEqualCandidatesInOrder(t *testing.T) {
+	net := &network{answers: map[string][]time.Duration{}}
+
+	var given, fast, slow []string
+	for i := range 40 {
+		name := fmt.Sprintf("profile %d", i)
+		given = append(given, name)
+
+		if i%3 == 0 {
+			net.answers[name], fast = []time.Duration{ms}, append(fast, name)
+		} else {
+			net.answers[name], slow = []time.Duration{9 * ms}, append(slow, name)
+		}
+	}
+
+	got := run(t, net, probe.Pipeline{probe.HTTP(target), probe.Keep(40, probe.ByMedian)}, given...)
+	if want := slices.Concat(fast, slow); !slices.Equal(names(got), want) {
+		t.Errorf("equal candidates changed places: %v", names(got))
 	}
 }
 
