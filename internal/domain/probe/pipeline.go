@@ -1,0 +1,58 @@
+// Package probe finds out which profiles work and which of them is best. A
+// pipeline is a list of steps; each step makes requests through the profiles or
+// sorts them, and passes on the ones that stay.
+package probe
+
+import (
+	"context"
+	"time"
+
+	"github.com/OPAL-vpn/opal-core/internal/domain/subscription"
+)
+
+// Request is an HTTP GET made through a profile.
+type Request struct {
+	URL string
+	// Expect is the status code that counts as a success.
+	Expect int
+	// Timeout is how long the request may take.
+	Timeout time.Duration
+}
+
+// Requester makes requests through profiles, connected or not. The domain does
+// not touch the network, so an adapter provides this.
+type Requester interface {
+	// Request makes one request and returns how long it took. Another status
+	// code and a timeout are errors.
+	Request(ctx context.Context, p subscription.Profile, r Request) (time.Duration, error)
+}
+
+// Pipeline is a list of steps, run in order. Build it in Go:
+//
+//	probe.Pipeline{
+//		probe.HTTP("https://example.com/generate_204"),
+//		probe.Repeat(3, probe.MaxLoss(0.34)),
+//		probe.Keep(1, probe.ByMedian),
+//	}
+type Pipeline []Step
+
+// Run passes the profiles through the steps, one profile at a time, and returns
+// those that are left. An empty result without an error means that no profile
+// passed. If ctx is cancelled, Run returns its error and no candidates.
+func (p Pipeline) Run(ctx context.Context, net Requester, profiles []subscription.Profile) ([]Candidate, error) {
+	candidates := make([]Candidate, 0, len(profiles))
+	for _, profile := range profiles {
+		candidates = append(candidates, Candidate{profile: profile})
+	}
+
+	for _, step := range p {
+		left, err := step.Run(ctx, net, candidates)
+		if err != nil {
+			return nil, err
+		}
+
+		candidates = left
+	}
+
+	return candidates, nil
+}
