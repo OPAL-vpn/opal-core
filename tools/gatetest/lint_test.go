@@ -80,6 +80,8 @@ func TestLintGates(t *testing.T) {
 		// testing library stays in tests.
 		"internal/domain/c21/c21.go":      revealSecret(t, "c21"),
 		"internal/ports/cli/c22.go":       revealSecret(t, "cli"),
+		"internal/app/query/c24.go":       revealSecret(t, "query"),
+		"cmd/leak/c25.go":                 revealSecret(t, "leak"),
 		"internal/adapters/leaf/ok4.go":   revealSecret(t, "leaf"),
 		"internal/domain/c23/c23.go":      blankImport("c23", "pgregory.net/rapid"),
 		"internal/domain/ok5/ok5_test.go": blankImport("ok5_test", "pgregory.net/rapid"),
@@ -120,6 +122,8 @@ func TestLintGates(t *testing.T) {
 		"internal/ports/cli/c20.go forbidigo":           true,
 		"internal/domain/c21/c21.go forbidigo":          true,
 		"internal/ports/cli/c22.go forbidigo":           true,
+		"internal/app/query/c24.go forbidigo":           true,
+		"cmd/leak/c25.go forbidigo":                     true,
 		"internal/domain/c23/c23.go depguard":           true,
 		"internal/domain/t1/t1.go depguard":             true,
 		"internal/domain/t2/t2_linux_arm64.go depguard": true,

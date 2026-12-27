@@ -32,7 +32,8 @@ func (v Value) Empty() bool { return v.plain() == "" }
 // with ==: it compares addresses.
 func (v Value) Equal(other Value) bool { return v.plain() == other.plain() }
 
-// Format prints the placeholder for every verb of fmt.
+// Format prints the placeholder for every verb of fmt but %p, which prints an
+// address.
 func (Value) Format(f fmt.State, _ rune) { _, _ = io.WriteString(f, placeholder) }
 
 // MarshalText puts the placeholder into JSON and other text formats.

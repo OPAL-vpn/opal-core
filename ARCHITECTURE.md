@@ -137,8 +137,9 @@ A tool checks what it was told to. These are left to the reviewer:
 - **The import rules are a deny list.** A standard package that reaches
   outside the program and is not listed in `.golangci.yml` passes. So does a
   function that touches the clock or the disk from an allowed package.
-- **`Reveal` is recognised by the type it is called on.** Code that puts a
-  secret into an interface of its own and calls the method through it passes.
+- **`Reveal` is recognised by the type it is called on.** Code that embeds a
+  secret into another type, or puts it into an interface of its own, and calls
+  the method through that passes.
 - **Host names are recognised by shape.** In Go code only a string that is a
   host name and nothing else is caught; a host inside a longer string or a
   comment is not. Elsewhere only the listed file types are read, and only the
