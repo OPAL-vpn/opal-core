@@ -108,7 +108,8 @@ func (c Connection) Up() bool { return c.up }
 // Profile returns the profile in use; the zero value while down.
 func (c Connection) Profile() subscription.Profile { return c.profile }
 
-// Proxy returns the local addresses in use; the zero value while down.
+// Proxy returns the local addresses that were asked for; the zero value while
+// down. Port 0 stays 0 here: the engine knows which port the system picked.
 func (c Connection) Proxy() Proxy { return c.proxy }
 
 // Reason returns why the connection went down. It is empty while the
