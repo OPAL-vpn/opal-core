@@ -38,7 +38,8 @@ type SignIn struct {
 	expiresAt time.Time
 }
 
-// EmailSignIn begins a sign-in with the code sent to the address.
+// EmailSignIn begins a sign-in with the code sent to the address. Without an
+// address or a deadline it returns ErrIncompleteSignIn.
 func EmailSignIn(address string, expiresAt time.Time) (SignIn, error) {
 	if address == "" || expiresAt.IsZero() {
 		return SignIn{}, ErrIncompleteSignIn
@@ -48,7 +49,8 @@ func EmailSignIn(address string, expiresAt time.Time) (SignIn, error) {
 }
 
 // TelegramSignIn begins a sign-in with a link to the bot. The nonce is what the
-// server knows this sign-in by.
+// server knows this sign-in by. If anything is missing, it returns
+// ErrIncompleteSignIn.
 func TelegramSignIn(nonce secret.Value, link string, expiresAt time.Time) (SignIn, error) {
 	if nonce.Empty() || link == "" || expiresAt.IsZero() {
 		return SignIn{}, ErrIncompleteSignIn
@@ -77,6 +79,10 @@ func (s SignIn) ExpiresAt() time.Time { return s.expiresAt }
 // Confirm turns the sign-in into a session with the tokens the server gave.
 // askedAt is the moment the request was sent, not the moment the answer came: a
 // slow answer does not cost the user the session.
+//
+// It returns ErrSignInExpired if askedAt is ExpiresAt or later,
+// ErrIncompleteSignIn for the zero SignIn and ErrIncompleteTokens for the zero
+// Tokens.
 func (s SignIn) Confirm(t Tokens, askedAt time.Time) (Session, error) {
 	if s.method == "" {
 		return Session{}, ErrIncompleteSignIn

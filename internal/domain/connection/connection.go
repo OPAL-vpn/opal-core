@@ -1,5 +1,10 @@
 // Package connection describes the connection of this machine: whether it is
 // up, through which profile, where it listens and why it went down.
+//
+// The package holds the state and its rules only. It opens no sockets and
+// watches nothing: the caller starts and stops the engine, and calls Disconnect
+// with the reason when it learns that the connection is over. Nothing here is
+// synchronised between goroutines.
 package connection
 
 import (
@@ -47,8 +52,14 @@ type Connection struct {
 }
 
 // Connect brings the connection up through the named profile of the
-// subscription. An expired subscription or an unknown name is refused with the
-// error of subscription.Subscription.Choose.
+// subscription. It checks, in this order:
+//
+//   - the proxy: ErrNotLoopback for the zero Proxy; use DefaultProxy if the user
+//     asked for nothing special;
+//   - the profile: subscription.ErrExpired or subscription.ErrProfileNotFound,
+//     as subscription.Subscription.Choose returns them;
+//   - the current state: ErrAlreadyConnected if the name, the content of the
+//     profile and the proxy are all the same, ErrConnectedToOther if not.
 func (c *Connection) Connect(s subscription.Subscription, name string, p Proxy, now time.Time) error {
 	if !p.local() {
 		return ErrNotLoopback
@@ -72,7 +83,9 @@ func (c *Connection) Connect(s subscription.Subscription, name string, p Proxy, 
 	return nil
 }
 
-// Disconnect takes the connection down and remembers why.
+// Disconnect takes the connection down and remembers why. It returns
+// ErrUnknownReason for a reason that is not a constant of this package and
+// ErrNotConnected if the connection is already down.
 func (c *Connection) Disconnect(why Reason) error {
 	switch why {
 	case Requested, SubscriptionExpired, SessionRevoked, EngineFailed:

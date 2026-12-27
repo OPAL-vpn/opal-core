@@ -19,7 +19,9 @@ const (
 // through. Port 0 means "any free port".
 type Proxy struct{ socks, http netip.AddrPort }
 
-// NewProxy accepts loopback addresses only.
+// NewProxy returns ErrNotLoopback unless both addresses are loopback, and
+// ErrAddressConflict if they are the same. Port 0 does not conflict with port 0:
+// the system picks two different ones.
 func NewProxy(socks, http netip.AddrPort) (Proxy, error) {
 	p := Proxy{socks: canonical(socks), http: canonical(http)}
 	if !p.local() {

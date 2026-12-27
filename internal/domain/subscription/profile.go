@@ -23,8 +23,8 @@ type Profile struct {
 	data   secret.Value
 }
 
-// NewProfile puts a profile together. The name, the format and the data are
-// all required.
+// NewProfile puts a profile together. Without a name, a format or data it
+// returns ErrIncompleteProfile.
 func NewProfile(name string, format Format, data secret.Value) (Profile, error) {
 	p := Profile{name: name, format: format, data: data}
 	if !p.complete() {
@@ -45,8 +45,8 @@ func (p Profile) Format() Format { return p.format }
 // credentials of the user.
 func (p Profile) Data() secret.Value { return p.data }
 
-// SameContent reports whether both profiles connect in the same way. The name
-// does not matter.
+// SameContent reports whether both profiles connect in the same way: the format
+// and the data are equal. The name does not matter.
 func (p Profile) SameContent(other Profile) bool {
 	return p.format == other.format && p.data.Equal(other.data)
 }

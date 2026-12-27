@@ -1,5 +1,9 @@
 // Package subscription describes what the user has paid for: the profiles they
 // may connect with and the moment this ends.
+//
+// NewProfile and New put a subscription together from what the server sent;
+// Subscription.Choose gives the profile to connect with. All values here are
+// immutable, so they may be shared between goroutines.
 package subscription
 
 import (
@@ -29,8 +33,10 @@ type Subscription struct {
 	profiles  []Profile
 }
 
-// New puts a subscription together. It needs an expiry and at least one
-// profile, and the names of the profiles must differ.
+// New puts a subscription together. It returns ErrIncomplete without an expiry
+// or without profiles, ErrDuplicateProfile if two names are the same, and
+// ErrIncompleteProfile for a zero Profile. Names are compared as they are,
+// letter case included.
 func New(expiresAt time.Time, profiles []Profile) (Subscription, error) {
 	if expiresAt.IsZero() || len(profiles) == 0 {
 		return Subscription{}, ErrIncomplete
@@ -63,8 +69,9 @@ func (s Subscription) Expired(now time.Time) bool { return !now.Before(s.expires
 // the subscription has expired. To connect, take a profile from Choose.
 func (s Subscription) Profiles() []Profile { return slices.Clone(s.profiles) }
 
-// Choose returns the profile to connect with. An expired subscription gives
-// none, whatever the name.
+// Choose returns the profile to connect with. From an expired subscription it
+// returns ErrExpired, whatever the name; otherwise ErrProfileNotFound if there
+// is no such name.
 func (s Subscription) Choose(name string, now time.Time) (Profile, error) {
 	if s.Expired(now) {
 		return Profile{}, ErrExpired
