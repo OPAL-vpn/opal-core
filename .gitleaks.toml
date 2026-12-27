@@ -93,6 +93,6 @@ regexes = [
     '''(?i)^(?:api\.opal\.stream|t\.me)$''',
     # Where the code, the tools and the references live.
     '''(?i)^(?:github\.com|api\.github\.com|docs\.github\.com|users\.noreply\.github\.com|raw\.githubusercontent\.com)$''',
-    '''(?i)^(?:golang\.org|go\.dev|pkg\.go\.dev|proxy\.golang\.org|sum\.golang\.org|golangci-lint\.run)$''',
+    '''(?i)^(?:golang\.org|go\.dev|pkg\.go\.dev|proxy\.golang\.org|sum\.golang\.org|golangci-lint\.run|pgregory\.net)$''',
     '''(?i)^(?:adr\.github\.io|www\.conventionalcommits\.org|threedots\.tech|matklad\.github\.io|mozilla\.org|www\.mozilla\.org)$''',
 ]

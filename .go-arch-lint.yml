@@ -22,13 +22,15 @@ components:
 
 vendors:
   cobra: { in: github.com/spf13/cobra }
+  # For tests; .golangci.yml keeps it out of the program itself.
+  rapid: { in: pgregory.net/rapid }
 
 deps:
   # A layer may import its own packages: without that, a test in package
   # x_test could not import package x.
   # The program is assembled in main, so it sees everything.
   main:       { anyProjectDeps: true }
-  domain:     { mayDependOn: [domain] }
+  domain:     { mayDependOn: [domain], canUse: [rapid] }
   app:        { mayDependOn: [app, command, query] }
   command:    { mayDependOn: [command, domain] }
   query:      { mayDependOn: [query, domain] }

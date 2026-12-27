@@ -58,6 +58,9 @@ linters:
         - pattern: ^slog\.(Debug|Info|Warn|Error|Log|LogAttrs)(Context)?$
           msg: the global logger writes past the writers you were given
 
+        - pattern: ^secret\.Value\.Reveal$
+          msg: only adapters see the real value of a secret
+
         - pattern: ^testing\.\w+\.Skip(f|Now)?$
           msg: a skipped test proves nothing; fix it or delete it
 
@@ -106,6 +109,15 @@ linters:
             - pkg: unsafe
               desc: the domain and the application stay within the type system
 
+        # Libraries that only tests may use.
+        test-only:
+          list-mode: lax
+          files:
+            - "!$test"
+          deny:
+            - pkg: pgregory.net/rapid
+              desc: a testing library; it does not belong in the program
+
         # A port turns input into calls to the application, nothing more.
         ports:
           list-mode: lax
@@ -131,6 +143,11 @@ linters:
         linters:
           - forbidigo
         text: time\.
+      # Adapters send secrets to a server and write them to storage.
+      - path: ^internal/adapters/|_test\.go$
+        linters:
+          - forbidigo
+        text: Reveal
       # main owns the standard streams and the exit code.
       - path: ^cmd/
         linters:

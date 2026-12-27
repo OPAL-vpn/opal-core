@@ -1,2 +1,4 @@
 /dist/
 /.bin/
+# Failed examples that rapid saves for a rerun.
+**/testdata/rapid/

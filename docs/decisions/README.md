@@ -44,6 +44,7 @@ Status: accepted
 - [0009. Store tokens in a private file](0009-store-tokens-in-a-private-file.md)
 - [0010. Speak English and keep text in ports](0010-speak-english-and-keep-text-in-ports.md)
 - [0011. Take the version from the git tag](0011-take-the-version-from-the-git-tag.md)
+- [0012. Report the outcome of a command as a code](0012-report-the-outcome-of-a-command-as-a-code.md)
 
 Records 0003–0010 were accepted with the design, before the code. The stages
 in the [README](../../README.md) carry them out one by one.
