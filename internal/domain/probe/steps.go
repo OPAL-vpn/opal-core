@@ -53,10 +53,10 @@ func (s httpStep) Run(ctx context.Context, net Requester, in []Candidate) ([]Can
 	})
 }
 
-// Repeat makes the request of the HTTP step n more times through every profile
-// and drops the profiles that lose too much. Only these n requests count: the
-// first one also paid for setting the connection up. By default no loss is
-// allowed.
+// Repeat makes the request of the HTTP step before it, with the same settings, n
+// more times through every profile, and drops the profiles that lose more than
+// MaxLoss. Loss and Median then speak of these n requests only: the first one
+// also paid for setting the connection up. By default no loss is allowed.
 func Repeat(n int, options ...RepeatOption) Step {
 	s := repeatStep{times: n}
 	for _, set := range options {
@@ -73,7 +73,7 @@ func Repeat(n int, options ...RepeatOption) Step {
 type RepeatOption func(*repeatStep)
 
 // MaxLoss sets the share of lost requests, from 0 to 1, that a profile may have
-// and still stay.
+// and still stay. Exactly this share is still allowed.
 func MaxLoss(share float64) RepeatOption { return func(s *repeatStep) { s.maxLoss = share } }
 
 type repeatStep struct {

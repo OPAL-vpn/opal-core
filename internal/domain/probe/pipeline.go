@@ -1,6 +1,9 @@
 // Package probe finds out which profiles work and which of them is best. A
 // pipeline is a list of steps; each step makes requests through the profiles or
 // sorts them, and passes on the ones that stay.
+//
+// A request that fails is a measurement, not an error: it counts as lost, and
+// the pipeline goes on.
 package probe
 
 import (
@@ -22,8 +25,8 @@ type Request struct {
 // Requester makes requests through profiles, connected or not. The domain does
 // not touch the network, so an adapter provides this.
 type Requester interface {
-	// Request makes one request and returns how long it took. Another status
-	// code and a timeout are errors.
+	// Request makes one request and returns how long it took. Any error means
+	// that the request is lost; so do another status code and a timeout.
 	Request(ctx context.Context, p subscription.Profile, r Request) (time.Duration, error)
 }
 
@@ -38,7 +41,8 @@ type Pipeline []Step
 
 // Run passes the profiles through the steps, one profile at a time, and returns
 // those that are left. An empty result without an error means that no profile
-// passed. If ctx is cancelled, Run returns its error and no candidates.
+// passed. Run stops with an error and no candidates only if ctx is cancelled or
+// if Repeat comes before HTTP (ErrNoRequest).
 func (p Pipeline) Run(ctx context.Context, net Requester, profiles []subscription.Profile) ([]Candidate, error) {
 	candidates := make([]Candidate, 0, len(profiles))
 	for _, profile := range profiles {
