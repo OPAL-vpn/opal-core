@@ -42,6 +42,17 @@ func TestConfirm(t *testing.T) {
 	}
 }
 
+func TestSignInExpired(t *testing.T) {
+	s := emailSignIn(t, noon)
+
+	if s.Expired(noon.Add(-time.Nanosecond)) || !s.Expired(noon) {
+		t.Error("a sign-in expires at the very moment of its deadline")
+	}
+	if !(session.SignIn{}).Expired(noon) {
+		t.Error("the zero sign-in cannot be confirmed, so it has expired")
+	}
+}
+
 func TestSignInNeedsItsParts(t *testing.T) {
 	nonce, link := secret.New("nonce"), "https://example.com/start"
 

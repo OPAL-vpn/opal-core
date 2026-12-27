@@ -19,7 +19,8 @@ const (
 	// asked for. There is nothing to do.
 	ErrAlreadyConnected = fault.Code("already-connected")
 	// ErrConnectedToOther means the connection is up with another profile,
-	// other profile content or another proxy. Disconnect first.
+	// other profile content or another proxy. Disconnect first; for new content
+	// of the same profile there is Update.
 	ErrConnectedToOther = fault.Code("connected-to-another")
 	// ErrNotConnected means there is nothing to disconnect.
 	ErrNotConnected = fault.Code("not-connected")
@@ -79,6 +80,29 @@ func (c *Connection) Connect(s subscription.Subscription, name string, p Proxy, 
 	}
 
 	*c = Connection{up: true, profile: profile, proxy: p}
+
+	return nil
+}
+
+// Update gives the connection a new version of the subscription. The name, the
+// addresses and the state stay; the content of the profile becomes the new one.
+// Restart the engine first and update once it works: until then the connection
+// runs on the old content. If the content is the same, nothing changes.
+//
+// It returns ErrNotConnected while down, and subscription.ErrExpired or
+// subscription.ErrProfileNotFound as subscription.Subscription.Choose does. The
+// connection stays up then; whether to disconnect is for the caller to decide.
+func (c *Connection) Update(s subscription.Subscription, now time.Time) error {
+	if !c.up {
+		return ErrNotConnected
+	}
+
+	profile, err := s.Choose(c.profile.Name(), now)
+	if err != nil {
+		return err
+	}
+
+	c.profile = profile
 
 	return nil
 }

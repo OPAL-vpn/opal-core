@@ -60,6 +60,35 @@ func TestNeedsRefresh(t *testing.T) {
 	}
 }
 
+// The monotonic clock stands still while the machine sleeps. A deadline that
+// keeps its reading would look hours away after a night with the lid closed.
+func TestDeadlinesFollowTheWallClock(t *testing.T) {
+	deadline := time.Now().Add(15 * time.Minute)
+	wall := deadline.Round(0)
+
+	if got := tokensNamed(t, "a", deadline).AccessExpiresAt(); got != wall {
+		t.Errorf("tokens: got %v, want %v", got, wall)
+	}
+	if got := emailSignIn(t, deadline).ExpiresAt(); got != wall {
+		t.Errorf("e-mail: got %v, want %v", got, wall)
+	}
+	if got := telegramSignIn(t, deadline).ExpiresAt(); got != wall {
+		t.Errorf("telegram: got %v, want %v", got, wall)
+	}
+}
+
+// A refresh may finish after the user has signed out.
+func TestRenewDoesNotSignIn(t *testing.T) {
+	var s session.Session
+
+	if err := s.Renew(tokensNamed(t, "a", noon)); !errors.Is(err, session.ErrNotSignedIn) {
+		t.Errorf("got %v, want %v", err, session.ErrNotSignedIn)
+	}
+	if !sameTokens(s.Tokens(), session.Tokens{}) {
+		t.Error("the tokens brought a session back")
+	}
+}
+
 // Losing half of a pair signs the user out: the server accepts a refresh token
 // once, so the old one is already dead when the new pair arrives.
 func TestRenewIsAllOrNothing(t *testing.T) {

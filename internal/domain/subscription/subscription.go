@@ -55,7 +55,9 @@ func New(expiresAt time.Time, profiles []Profile) (Subscription, error) {
 		seen[p.name] = true
 	}
 
-	return Subscription{expiresAt: expiresAt, profiles: slices.Clone(profiles)}, nil
+	// Round drops the reading of the monotonic clock. That clock may stand still
+	// while the machine sleeps, and a subscription ends during sleep too.
+	return Subscription{expiresAt: expiresAt.Round(0), profiles: slices.Clone(profiles)}, nil
 }
 
 // ExpiresAt returns the moment the subscription ends.

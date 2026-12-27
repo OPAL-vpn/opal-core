@@ -16,7 +16,8 @@ type Format string
 const XrayJSON Format = "xray-json"
 
 // Profile is one way to connect: a name for the user and data for the engine.
-// Nothing but the engine looks inside the data.
+// Nothing but the engine looks inside the data. Compare profiles by Name and
+// SameContent, not with ==: it compares addresses of secrets, not their text.
 type Profile struct {
 	name   string
 	format Format

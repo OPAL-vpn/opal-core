@@ -18,16 +18,22 @@ import (
 	"github.com/OPAL-vpn/opal-core/internal/domain/secret"
 )
 
-// ErrIncompleteTokens means that one token of the pair or the expiry is
-// missing.
-const ErrIncompleteTokens = fault.Code("tokens-incomplete")
+const (
+	// ErrIncompleteTokens means that one token of the pair or the expiry is
+	// missing.
+	ErrIncompleteTokens = fault.Code("tokens-incomplete")
+	// ErrNotSignedIn means there is no session: the user never signed in or
+	// has signed out.
+	ErrNotSignedIn = fault.Code("not-signed-in")
+)
 
 // refreshAhead is how long before its expiry an access token is replaced, so
 // that it does not run out on the way to the server.
 const refreshAhead = 30 * time.Second
 
 // Tokens is the pair of tokens that proves a session to the server. The server
-// issues them together and they are replaced together.
+// issues them together and they are replaced together. Do not compare values with
+// ==: it compares addresses of secrets, not their text.
 type Tokens struct {
 	access          secret.Value
 	refresh         secret.Value
@@ -37,7 +43,7 @@ type Tokens struct {
 // NewTokens puts a pair together. Without both tokens and the expiry it returns
 // ErrIncompleteTokens.
 func NewTokens(access, refresh secret.Value, accessExpiresAt time.Time) (Tokens, error) {
-	t := Tokens{access: access, refresh: refresh, accessExpiresAt: accessExpiresAt}
+	t := Tokens{access: access, refresh: refresh, accessExpiresAt: wallClock(accessExpiresAt)}
 	if !t.complete() {
 		return Tokens{}, ErrIncompleteTokens
 	}
@@ -83,8 +89,13 @@ func (s Session) NeedsRefresh(now time.Time) bool {
 }
 
 // Renew replaces both tokens with a new pair. For the zero Tokens it returns
-// ErrIncompleteTokens and keeps the old pair.
+// ErrIncompleteTokens and keeps the old pair; for the zero Session it returns
+// ErrNotSignedIn, so a refresh that ends after a sign-out does not undo it.
 func (s *Session) Renew(t Tokens) error {
+	if !s.tokens.complete() {
+		return ErrNotSignedIn
+	}
+
 	if !t.complete() {
 		return ErrIncompleteTokens
 	}
@@ -93,3 +104,7 @@ func (s *Session) Renew(t Tokens) error {
 
 	return nil
 }
+
+// wallClock drops the reading of the monotonic clock. That clock may stand still
+// while the machine sleeps, and a deadline has to pass during sleep too.
+func wallClock(t time.Time) time.Time { return t.Round(0) }

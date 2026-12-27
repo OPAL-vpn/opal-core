@@ -44,6 +44,7 @@ func TestChoose(t *testing.T) {
 		"at the expiry":           {s, "two", noon, subscription.ErrExpired},
 		"after the expiry":        {s, "two", noon.Add(time.Hour), subscription.ErrExpired},
 		"unknown name":            {s, "three", noon.Add(-time.Second), subscription.ErrProfileNotFound},
+		"another letter case":     {s, "Two", noon.Add(-time.Second), subscription.ErrProfileNotFound},
 		"unknown name, too late":  {s, "three", noon, subscription.ErrExpired},
 		"the zero subscription":   {subscription.Subscription{}, "one", noon, subscription.ErrExpired},
 		"the zero one, zero time": {subscription.Subscription{}, "one", time.Time{}, subscription.ErrExpired},
@@ -69,6 +70,17 @@ func TestExpired(t *testing.T) {
 	}
 	if s.Expired(noon.Add(-time.Nanosecond)) || !s.Expired(noon) {
 		t.Error("a subscription expires at the very moment of its expiry")
+	}
+}
+
+// The monotonic clock stands still while the machine sleeps, the subscription
+// does not.
+func TestExpiryFollowsTheWallClock(t *testing.T) {
+	expiresAt := time.Now().Add(time.Hour)
+
+	s, err := subscription.New(expiresAt, []subscription.Profile{profile(t, "one")})
+	if err != nil || s.ExpiresAt() != expiresAt.Round(0) {
+		t.Errorf("got %v, error %v; want %v", s.ExpiresAt(), err, expiresAt.Round(0))
 	}
 }
 

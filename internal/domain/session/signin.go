@@ -45,7 +45,7 @@ func EmailSignIn(address string, expiresAt time.Time) (SignIn, error) {
 		return SignIn{}, ErrIncompleteSignIn
 	}
 
-	return SignIn{method: Email, contact: &address, expiresAt: expiresAt}, nil
+	return SignIn{method: Email, contact: &address, expiresAt: wallClock(expiresAt)}, nil
 }
 
 // TelegramSignIn begins a sign-in with a link to the bot. The nonce is what the
@@ -56,7 +56,7 @@ func TelegramSignIn(nonce secret.Value, link string, expiresAt time.Time) (SignI
 		return SignIn{}, ErrIncompleteSignIn
 	}
 
-	return SignIn{method: Telegram, contact: &link, nonce: nonce, expiresAt: expiresAt}, nil
+	return SignIn{method: Telegram, contact: &link, nonce: nonce, expiresAt: wallClock(expiresAt)}, nil
 }
 
 // Method returns the way the user confirms this sign-in.
@@ -76,6 +76,10 @@ func (s SignIn) Nonce() secret.Value { return s.nonce }
 // ExpiresAt returns the moment from which the sign-in cannot be confirmed.
 func (s SignIn) ExpiresAt() time.Time { return s.expiresAt }
 
+// Expired reports whether it is too late to confirm the sign-in. Ask before
+// sending a code or polling the server once more.
+func (s SignIn) Expired(now time.Time) bool { return !now.Before(s.expiresAt) }
+
 // Confirm turns the sign-in into a session with the tokens the server gave.
 // askedAt is the moment the request was sent, not the moment the answer came: a
 // slow answer does not cost the user the session.
@@ -88,7 +92,7 @@ func (s SignIn) Confirm(t Tokens, askedAt time.Time) (Session, error) {
 		return Session{}, ErrIncompleteSignIn
 	}
 
-	if !askedAt.Before(s.expiresAt) {
+	if s.Expired(askedAt) {
 		return Session{}, ErrSignInExpired
 	}
 
