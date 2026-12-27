@@ -64,14 +64,14 @@ secretGroup = 1
 id = "hostname-go-string"
 description = "A Go string that is a host name not on the allowlist"
 path = '''\.go$'''
-regex = '''(?i)["`]((?:[a-z0-9-]+\.)+(?:com|net|org|io|dev|app|ru|su|me|cc|pro|top|xyz|info|site|online|stream|cloud|tech|host|space|live|link|ai|gg|co|eu|de|fr|nl|uk|us|fi|se|ch|cz|lt|lv|ee|tr|kz|by|ua|jp|cn|hk|sg|biz|club|store|shop|network|zone|internal|corp|lan))(?::[0-9]{1,5})?["`]'''
+regex = '''(?i)["`]((?:[a-z0-9-]+\.)+(?:com|net|org|io|dev|app|ru|su|me|cc|pro|top|xyz|info|site|online|stream|cloud|tech|host|space|live|link|ai|gg|co|eu|de|fr|nl|uk|us|fi|se|ch|cz|lt|lv|ee|tr|kz|by|ua|jp|cn|hk|sg|biz|club|store|shop|network|zone|internal|corp|lan|onion|bit|guru|mil|arpa|blog|life|today|world|icu|vip|asia|tv|fm|im|it|es|pt|no|dk|be|gr|hu|ro|bg|hr|sk|si|ie|il|ae|za|mx|ar|cl|br|au|nz|ca|kr|tw|vn|th|ph))(?::[0-9]{1,5})?["`]'''
 secretGroup = 1
 
 [[rules]]
 id = "hostname-text"
 description = "A host name not on the allowlist in a document, config or script"
 path = '''(?i)(?:\.(?:md|ya?ml|json|toml|txt|sh|env|conf|cfg|ini|xml|html|csv|py|service)|\.env\.[^/]+|(?:^|/)(?:Makefile|Dockerfile)[^/]*)$'''
-regex = '''(?i)\b((?:[a-z0-9-]+\.)+(?:com|net|org|io|dev|app|ru|su|me|cc|pro|top|xyz|info|site|online|stream|cloud|tech|host|space|live|link|ai|gg|co|eu|de|fr|nl|uk|us|fi|se|ch|cz|lt|lv|ee|tr|kz|by|ua|jp|cn|hk|sg|biz|club|store|shop|network|zone|internal|corp|lan))\b'''
+regex = '''(?i)\b((?:[a-z0-9-]+\.)+(?:com|net|org|io|dev|app|ru|su|me|cc|pro|top|xyz|info|site|online|stream|cloud|tech|host|space|live|link|ai|gg|co|eu|de|fr|nl|uk|us|fi|se|ch|cz|lt|lv|ee|tr|kz|by|ua|jp|cn|hk|sg|biz|club|store|shop|network|zone|internal|corp|lan|onion|bit|guru|mil|arpa|blog|life|today|world|icu|vip|asia|tv|fm|im|it|es|pt|no|dk|be|gr|hu|ro|bg|hr|sk|si|ie|il|ae|za|mx|ar|cl|br|au|nz|ca|kr|tw|vn|th|ph))\b'''
 secretGroup = 1
 
 # The host allowlist, shared by the host rules.

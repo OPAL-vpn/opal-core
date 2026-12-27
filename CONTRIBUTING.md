@@ -36,7 +36,8 @@ A pull request is ready when the output of `make check` is green.
 
 ## Order of work
 
-1. The acceptance test in `test/acceptance/` says what is promised. The
+1. The acceptance test in `test/acceptance/` says what is promised. It is the
+   first commit, it fails, and the owner sees it before the implementation. The
    scenarios are set by the owner; a contributor implements them.
 2. The domain: the rule itself, with types that cannot hold an invalid state.
 3. The application: one command or query in one file.
@@ -87,6 +88,9 @@ pull request removes.
 
 The version is the git tag and nothing else: the Go toolchain writes it into
 the binary. There is no constant to update.
+
+From version 2 on, Go requires the major version in the module path
+(`…/v2`). Without it the toolchain ignores the tag.
 
 ## Commits
 

@@ -117,22 +117,6 @@ linters:
             - pkg: net/http
               desc: the network belongs to adapters; a port calls the application
 
-        # The assembly creates adapters and connects the layers. It talks to
-        # nobody itself.
-        assembly:
-          list-mode: lax
-          files:
-            - "**/cmd/**"
-          allow:
-            - net/netip
-          deny:
-            - pkg: net
-              desc: the network belongs to adapters
-            - pkg: os/exec
-              desc: running programs belongs to adapters
-            - pkg: database/sql
-              desc: storage belongs to adapters
-
   exclusions:
     # A "generated" header must not hide a file from the linters.
     generated: disable

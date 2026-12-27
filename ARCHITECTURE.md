@@ -89,6 +89,7 @@ something from outside, it declares an interface.
 | Ports | the application, the domain | adapters |
 | Adapters | commands, queries, the domain | ports |
 | Assembly, acceptance tests | everything | — |
+| Canary tests | nothing: they run the tools, not the code | everything in the project |
 
 The machine-readable form of this table is `.go-arch-lint.yml`.
 
@@ -104,7 +105,7 @@ The machine-readable form of this table is `.go-arch-lint.yml`.
 | Only the assembly uses the standard streams and `os.Exit`; nobody uses the global loggers | `make lint` (forbidigo) |
 | A port does not start programs and does not import `net/http` | `make lint` (depguard) |
 | The proxy engine is imported by one adapter; until that adapter exists, by nobody | `make arch` (`vendors`, `canUse`) |
-| A program under `cmd/` is a single `main.go` that does not touch the network, run programs or open a database | `make test` (`tools/gatetest`), `make lint` (depguard) |
+| A program under `cmd/` is a single `main.go` with nothing but constants and `func main`; it imports the project's `internal/` packages and `context`, `os`, `os/signal`, `syscall` | `make test` (`tools/gatetest`) |
 | No test is skipped | `make lint` (forbidigo) |
 | Every Go file is read by a lint run: no platform outside `PLATFORMS`, no other build tag, no cgo | `make test` (`tools/gatetest`) |
 | The rules above hold on every target platform and under every build tag in use | `make lint` runs once per platform and once with the `gates` tag |
@@ -135,8 +136,11 @@ A tool checks what it was told to. These are left to the reviewer:
 - **Adapters and ports may use the network, and so may their tests.** That is
   their job. `make lint` cannot tell a request the program needs from one it
   does not; read what leaves the program.
-- **A removed or weakened test.** The change report counts removed ones; what
-  a test still promises is for the reviewer to read.
+- **The body of `func main`.** Its imports are limited, not its actions: `os`
+  and `syscall` can do a lot. It is short; read it line by line.
+- **A removed or weakened test.** The change report counts removed ones. A
+  test that returns early, or skips through a wrapper of its own, looks like
+  any other; what a test still promises is for the reviewer to read.
 - **Names are not content.** A file name, a branch name or a tag message is
   not scanned.
 - **A silenced linter outside the domain and the application** is allowed

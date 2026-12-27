@@ -128,7 +128,7 @@ func TestSettingsRepositoryBody(t *testing.T) {
 	body := runSettings(t, nil, "acme/widget").body(t, "PATCH repos/acme/widget")
 
 	want := map[string]any{
-		"default_branch": "master", "allow_squash_merge": true, "allow_rebase_merge": true,
+		"default_branch": "master", "allow_squash_merge": true, "allow_rebase_merge": false,
 		"allow_merge_commit": false, "allow_auto_merge": false, "delete_branch_on_merge": true,
 		"has_wiki": false, "has_projects": false,
 	}
@@ -153,7 +153,7 @@ func TestSettingsRulesetBody(t *testing.T) {
 		`{"actor_id":5,"actor_type":"RepositoryRole","bypass_mode":"pull_request"}`,
 		`{"type":"deletion"}`, `{"type":"non_fast_forward"}`, `{"type":"required_linear_history"}`,
 		`"required_approving_review_count":1`, `"require_code_owner_review":true`,
-		`"allowed_merge_methods":["squash","rebase"]`,
+		`"allowed_merge_methods":["squash"]`,
 		`"required_status_checks":[{"context":"check","integration_id":15368}]`,
 		`"strict_required_status_checks_policy":true`, `"require_last_push_approval":true`,
 	} {

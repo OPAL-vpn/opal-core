@@ -4,6 +4,8 @@
 /.go-arch-lint.yml @Cyber-Zhaba
 /.golangci.yml     @Cyber-Zhaba
 /.gitleaks.toml    @Cyber-Zhaba
+/.gitignore        @Cyber-Zhaba
+/.gitattributes    @Cyber-Zhaba
 /Makefile          @Cyber-Zhaba
 /go.mod            @Cyber-Zhaba
 /go.sum            @Cyber-Zhaba

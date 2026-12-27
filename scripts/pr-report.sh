@@ -19,12 +19,19 @@ if ! git rev-parse --verify --quiet "$base^{commit}" >/dev/null; then
 	exit 0
 fi
 
-# A rename is shown as a deletion and an addition, so that moving a protected
-# file away still counts as touching it. Names are printed as they are.
-files="$(git -c core.quotePath=false diff --no-renames --name-only "$base...HEAD")"
+# change <git diff arguments...> compares with the base. A rename is shown as a
+# deletion and an addition, so that moving a protected file away still counts
+# as touching it. Names are printed as they are. Attributes are read from an
+# empty tree: a .gitattributes file could mark code as binary and hide it.
+no_attributes="$(git hash-object -t tree /dev/null)"
+change() {
+	git --attr-source="$no_attributes" -c core.quotePath=false diff --no-renames "$base...HEAD" "$@"
+}
+
+files="$(change --name-only)"
 
 # go.sum is generated, so it does not count towards the size.
-lines="$(git diff --no-renames --numstat "$base...HEAD" -- . ':(exclude)go.sum' |
+lines="$(change --numstat -- . ':(exclude)go.sum' |
 	awk '{ n += $1 + $2 } END { print n + 0 }')"
 
 layers="$(printf '%s\n' "$files" | awk '
@@ -61,10 +68,10 @@ while read -r pattern _; do
 done <<<"$owners"
 
 # Every added comment that switches a linter off deserves a look.
-suppressions="$(git diff --no-renames "$base...HEAD" -- '*.go' | grep -c -E '^\+.*//[[:space:]]*nolint' || true)"
+suppressions="$(change -- '*.go' | grep -c -E '^\+.*//[[:space:]]*nolint' || true)"
 
 # A test that disappears takes its promise with it.
-removed="$(git diff --no-renames "$base...HEAD" -- '*_test.go' | grep -c -E '^-func (Test|Fuzz)' || true)"
+removed="$(change -- '*_test.go' | grep -c -E '^-func (Test|Fuzz)' || true)"
 
 echo "Changed lines: $lines"
 echo "Layers touched: $layers"

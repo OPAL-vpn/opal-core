@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -40,9 +41,11 @@ func TestClaudeFileImportsAgents(t *testing.T) {
 	}
 }
 
-// Agents also read instruction files from subdirectories. One there would not
-// be protected by the code owners file.
-func TestAgentInstructionsLiveInTheRoot(t *testing.T) {
+// These files act on the directory they lie in. Below the root they would work
+// without being protected by the code owners file: instructions for agents,
+// rules for what git ignores and what a diff shows, a module of its own.
+func TestDirectoryFilesLiveInTheRoot(t *testing.T) {
+	names := []string{"AGENTS.md", "CLAUDE.md", ".gitattributes", ".gitignore", "go.mod"}
 	root := repoRoot(t)
 
 	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
@@ -52,8 +55,8 @@ func TestAgentInstructionsLiveInTheRoot(t *testing.T) {
 		if entry.Name() == ".git" || entry.Name() == ".bin" {
 			return filepath.SkipDir
 		}
-		if name := entry.Name(); (name == "AGENTS.md" || name == "CLAUDE.md") && filepath.Dir(path) != root {
-			t.Errorf("%s: instructions for agents live only in the root of the repository", path)
+		if slices.Contains(names, entry.Name()) && filepath.Dir(path) != root {
+			t.Errorf("%s: this file may exist only in the root of the repository", path)
 		}
 
 		return nil

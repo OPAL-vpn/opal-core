@@ -95,6 +95,14 @@ func TestPRReport(t *testing.T) {
 			want:  []string{"Linter suppressions added: 1\n"},
 		},
 		{
+			name: "an attributes file does not hide a change",
+			files: map[string]string{
+				".gitattributes":           "*.go -diff\n",
+				"internal/adapters/x/x.go": "package x\n\n//nolint:gosec // reason\nfunc X() {}\n",
+			},
+			want: []string{"Changed lines: 5\n", "Protected paths touched: /.gitattributes\n", "Linter suppressions added: 1\n"},
+		},
+		{
 			name:  "removed tests are counted",
 			files: map[string]string{"internal/domain/old_test.go": "package domain\n"},
 			want:  []string{"Tests removed or renamed: 1\n"},

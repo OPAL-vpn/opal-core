@@ -17,10 +17,10 @@ var (
 	privateIP   = "10.20." + "30.40"
 	realUUID    = "3f2b8c1e-9d4a" + "-4b7f-8a6c-5e1d2f3a4b5c"
 	shareLink   = "vless:" + "//user@host:443"
-	foreignHost = "node1.corp-internal" + ".com"
-	foreignNet  = "node1.corp-internal" + ".net"
-	foreignURL  = "https:" + "//panel.corp-internal" + ".com/api"
-	foreignMail = "dev@corp-internal" + ".com"
+	foreignHost = "node1.private-host" + ".com"
+	foreignNet  = "node1.private-host" + ".net"
+	foreignURL  = "https:" + "//panel.private-host" + ".com/api"
+	foreignMail = "dev@private-host" + ".com"
 	foreignV6   = "2a01:4f8:c0c:1234:" + ":1"
 	privateKey  = "-----BEGIN OPENSSH PRIVATE" + " KEY-----\n" +
 		strings.Repeat("b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAAB\n", 4) +
@@ -82,8 +82,10 @@ func TestLeakRules(t *testing.T) {
 		"j.go":                   "package a\n\nconst m = \"" + foreignMail + "\"\n",
 		"k.txt":                  "listen " + foreignV6 + "\n",
 		"l.go":                   "package a\n\nconst u = \"http:" + "//[" + foreignV6 + "]:8080/\"\n",
-		"r.md":                   "server node1.corp-internal" + ".ai\n",
-		"s.go":                   "package a\n\nconst h = \"db.corp-internal" + ".internal:5432\"\n",
+		"r.md":                   "server node1.private-host" + ".ai\n",
+		"t.go":                   "package a\n\nconst h = \"private-host" + ".onion\"\n",
+		"u.md":                   "server node1.private-host" + ".it\n",
+		"s.go":                   "package a\n\nconst h = \"db.private-host" + ".internal:5432\"\n",
 		"m/Makefile":             "HOST := " + foreignHost + "\n",
 		"n.ini":                  "host = " + foreignHost + "\n",
 		".env.local":             "HOST=" + foreignHost + "\n",
@@ -131,6 +133,8 @@ func TestLeakRules(t *testing.T) {
 		"p.go ipv4-address":                   true,
 		"r.md hostname-text":                  true,
 		"s.go hostname-go-string":             true,
+		"t.go hostname-go-string":             true,
+		"u.md hostname-text":                  true,
 		"q.go url-host":                       true,
 	})
 }

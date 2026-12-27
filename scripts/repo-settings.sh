@@ -51,7 +51,7 @@ call PATCH "" "{
   $template
   \"default_branch\": \"master\",
   \"allow_squash_merge\": true,
-  \"allow_rebase_merge\": true,
+  \"allow_rebase_merge\": false,
   \"allow_merge_commit\": false,
   \"allow_auto_merge\": false,
   \"delete_branch_on_merge\": true,
@@ -70,6 +70,7 @@ call PATCH "" '{
 # The main branch: no direct pushes, no force pushes, no deletion. A pull
 # request needs a green `check` and a code owner's approval. An administrator
 # may merge without the approval, but still only through a pull request.
+# Only squash: one pull request is one scenario and becomes one commit.
 # The approval must come after the last push and from someone else.
 # actor_id 5 is the repository's admin role; integration_id 15368 is GitHub
 # Actions, so a status named `check` from anywhere else does not count.
@@ -91,7 +92,7 @@ ruleset='{
       "dismiss_stale_reviews_on_push": true,
       "require_last_push_approval": true,
       "required_review_thread_resolution": true,
-      "allowed_merge_methods": ["squash", "rebase"]
+      "allowed_merge_methods": ["squash"]
     }},
     {"type": "required_status_checks", "parameters": {
       "strict_required_status_checks_policy": true,
