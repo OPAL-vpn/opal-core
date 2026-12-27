@@ -10,3 +10,11 @@
 /scripts/          @Cyber-Zhaba
 /tools/            @Cyber-Zhaba
 /test/acceptance/  @Cyber-Zhaba
+
+# What coding agents read as instructions, and what they are configured with.
+/AGENTS.md         @Cyber-Zhaba
+/CLAUDE.md         @Cyber-Zhaba
+/ARCHITECTURE.md   @Cyber-Zhaba
+/CONTRIBUTING.md   @Cyber-Zhaba
+/docs/decisions/   @Cyber-Zhaba
+/.claude/          @Cyber-Zhaba

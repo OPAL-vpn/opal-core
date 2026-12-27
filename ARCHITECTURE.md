@@ -99,11 +99,14 @@ The machine-readable form of this table is `.go-arch-lint.yml`.
 | A layer imports only what the table allows | `make arch` (go-arch-lint) |
 | Every Go file belongs to a layer | `make arch` |
 | A library is used only by the layer it was granted to | `make arch` (`vendors`, `canUse`) |
-| The domain and the application do not import the standard packages for the network, the disk, processes, logging and randomness listed in `.golangci.yml` | `make lint` (depguard) |
+| The domain and the application, tests included, do not import the standard packages for the network, the disk, processes, logging and randomness listed in `.golangci.yml` | `make lint` (depguard) |
 | Only adapters, the assembly and tests call the clock functions listed in `.golangci.yml` | `make lint` (forbidigo) |
-| Only the assembly uses the standard streams, the global loggers and `os.Exit` | `make lint` (forbidigo) |
+| Only the assembly uses the standard streams and `os.Exit`; nobody uses the global loggers | `make lint` (forbidigo) |
 | A port does not start programs and does not import `net/http` | `make lint` (depguard) |
 | The proxy engine is imported by one adapter; until that adapter exists, by nobody | `make arch` (`vendors`, `canUse`) |
+| A program under `cmd/` is a single `main.go` that does not touch the network, run programs or open a database | `make test` (`tools/gatetest`), `make lint` (depguard) |
+| No test is skipped | `make lint` (forbidigo) |
+| Every Go file is read by a lint run: no platform outside `PLATFORMS`, no other build tag, no cgo | `make test` (`tools/gatetest`) |
 | The rules above hold on every target platform and under every build tag in use | `make lint` runs once per platform and once with the `gates` tag |
 | A linter is silenced only by name and with a reason | `make lint` (nolintlint) |
 | The layer rules are never silenced in the domain and the application | `make test` (`tools/gatetest`) |
@@ -129,6 +132,11 @@ A tool checks what it was told to. These are left to the reviewer:
   comment is not. Elsewhere only the listed file types are read, and only the
   listed top-level domains count. A URL or an e-mail address is caught
   anywhere.
+- **Adapters and ports may use the network, and so may their tests.** That is
+  their job. `make lint` cannot tell a request the program needs from one it
+  does not; read what leaves the program.
+- **A removed or weakened test.** The change report counts removed ones; what
+  a test still promises is for the reviewer to read.
 - **Names are not content.** A file name, a branch name or a tag message is
   not scanned.
 - **A silenced linter outside the domain and the application** is allowed

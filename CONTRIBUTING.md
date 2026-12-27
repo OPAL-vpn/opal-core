@@ -49,7 +49,8 @@ A pull request is ready when the output of `make check` is green.
 
 The files listed in [.github/CODEOWNERS](.github/CODEOWNERS) define what gets
 checked: CI, linter and leak rules, the Makefile, dependencies, scripts, the
-canary tests and the acceptance tests. A change to any of them needs the
+canary tests, the acceptance tests, and the documents coding agents take their
+instructions from. A change to any of them needs the
 owner's review. If a check stands in your way, change the code or open a
 discussion; do not relax the check in the same pull request.
 
@@ -75,6 +76,17 @@ Of Opal itself only `api.opal.stream` and the paths of its API may appear.
 Nothing else about how the service is built belongs in this repository.
 
 Test data is always invented.
+
+## Tests
+
+A test is never skipped: a skipped test looks like a passed one. A flaky test
+is a broken test; fix it or delete it. The change report counts the tests a
+pull request removes.
+
+## Versions
+
+The version is the git tag and nothing else: the Go toolchain writes it into
+the binary. There is no constant to update.
 
 ## Commits
 

@@ -61,6 +61,14 @@ func TestLintGates(t *testing.T) {
 		"internal/domain/c15/c15.go": blankImport("c15", "unsafe"),
 		"internal/ports/cli/c16.go":  blankImport("cli", "net/http"),
 
+		// A test of the core is as pure as the core, and no test is skipped.
+		"internal/domain/c17/c17_test.go":    blankImport("c17_test", "net/http"),
+		"internal/app/query/c18_test.go":     blankImport("query_test", "os/exec"),
+		"internal/ports/cli/c19_test.go":     "package cli_test\n\nimport \"testing\"\n\nfunc TestC19(t *testing.T) { t.Skip(\"flaky\") }\n",
+		"internal/ports/cli/c20.go":          "package cli\n\nimport \"log/slog\"\n\n// C20 uses the global logger.\nfunc C20() { slog.Info(\"x\") }\n",
+		"cmd/app2/main.go":                   "// Command app2 calls home.\npackage main\n\nimport _ \"net/http\"\n\nfunc main() {}\n",
+		"internal/adapters/leaf/ok3_test.go": blankImport("leaf_test", "net/http/httptest"),
+
 		// Files a single lint run would not see: another build tag, another
 		// platform, a "generated" header.
 		"internal/domain/t1/t1.go":             "//go:build !gates\n\n" + blankImport("t1", "os"),
@@ -91,6 +99,11 @@ func TestLintGates(t *testing.T) {
 		"internal/domain/c14/c14.go depguard":           true,
 		"internal/domain/c15/c15.go depguard":           true,
 		"internal/ports/cli/c16.go depguard":            true,
+		"internal/domain/c17/c17_test.go depguard":      true,
+		"internal/app/query/c18_test.go depguard":       true,
+		"internal/ports/cli/c19_test.go forbidigo":      true,
+		"internal/ports/cli/c20.go forbidigo":           true,
+		"cmd/app2/main.go depguard":                     true,
 		"internal/domain/t1/t1.go depguard":             true,
 		"internal/domain/t2/t2_linux_arm64.go depguard": true,
 		"internal/domain/t3/t3_darwin.go depguard":      true,

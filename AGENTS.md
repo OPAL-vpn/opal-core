@@ -18,14 +18,17 @@ The checks are the rules. This file does not repeat what they enforce.
 
 One scenario through all layers, in this order:
 
-1. The acceptance test in `test/acceptance/`. The scenario comes from the
-   owner; you implement it.
+1. The acceptance test in `test/acceptance/`. The owner gives you the
+   scenario; you only turn it into code. Commit the failing test alone and
+   show it to the owner before you write the implementation. After that,
+   change it only if the owner agrees.
 2. The domain rule in `internal/domain/`.
 3. One command or query, one file, in `internal/app/`.
 4. The port in `internal/ports/` and the adapters in `internal/adapters/`.
 5. The assembly in `cmd/`.
 
-Write the failing test first. Take the `version` scenario as the model.
+For every other test too: write it first and watch it fail. Take the
+`version` scenario as the model.
 
 ## Ask the owner first
 

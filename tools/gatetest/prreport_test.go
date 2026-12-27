@@ -19,6 +19,8 @@ func reportRepo(t *testing.T) string {
 	plant(t, dir, map[string]string{
 		".github/workflows/ci.yml": "name: ci\n",
 		"go.sum":                   "a v1 h1:x\n",
+
+		"internal/domain/old_test.go": "package domain\n\nfunc TestOld(t *testing.T) {}\n",
 	})
 
 	git(t, dir, "init", "-q", "-b", "master")
@@ -91,6 +93,16 @@ func TestPRReport(t *testing.T) {
 			name:  "added linter suppressions are counted",
 			files: map[string]string{"internal/adapters/x/x.go": "package x\n\n//nolint:gosec // reason\nfunc X() {}\n"},
 			want:  []string{"Linter suppressions added: 1\n"},
+		},
+		{
+			name:  "removed tests are counted",
+			files: map[string]string{"internal/domain/old_test.go": "package domain\n"},
+			want:  []string{"Tests removed or renamed: 1\n"},
+		},
+		{
+			name:  "instructions for agents are protected",
+			files: map[string]string{"AGENTS.md": "x\n", "docs/decisions/0001-x.md": "x\n"},
+			want:  []string{"Protected paths touched: /AGENTS.md, /docs/decisions/\n"},
 		},
 		{
 			name: "an unknown base does not fail the build",

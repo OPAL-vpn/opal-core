@@ -9,11 +9,11 @@ import (
 )
 
 // A second config file, or an ignore file, would quietly replace or relax the
-// protected one.
+// protected one. A workspace file would replace dependencies past go.mod.
 func TestNoShadowConfigs(t *testing.T) {
-	for _, name := range []string{".golangci.yaml", ".golangci.toml", ".golangci.json", ".gitleaksignore"} {
+	for _, name := range []string{".golangci.yaml", ".golangci.toml", ".golangci.json", ".gitleaksignore", "go.work"} {
 		if _, err := os.Stat(filepath.Join(repoRoot(t), name)); err == nil {
-			t.Errorf("%s must not exist: the checks are configured in one place", name)
+			t.Errorf("%s must not exist: it changes what gets checked or built from outside the protected files", name)
 		}
 	}
 }

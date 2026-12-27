@@ -4,14 +4,11 @@ package app
 
 import "github.com/OPAL-vpn/opal-core/internal/app/query"
 
-// Application groups every use case of the program.
+// Application groups every use case of the program. The first use case that
+// changes state brings a Commands group with it, next to Queries.
 type Application struct {
-	Commands Commands
-	Queries  Queries
+	Queries Queries
 }
-
-// Commands are the use cases that change state.
-type Commands struct{}
 
 // Queries are the use cases that only read.
 type Queries struct {

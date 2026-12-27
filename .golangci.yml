@@ -55,18 +55,21 @@ linters:
           msg: the standard streams and the exit code belong to main
         - pattern: ^log\.(Print|Fatal|Panic)(f|ln)?$
           msg: the global logger writes past the writers you were given
-        - pattern: ^log/slog\.(Debug|Info|Warn|Error|Log|LogAttrs)(Context)?$
+        - pattern: ^slog\.(Debug|Info|Warn|Error|Log|LogAttrs)(Context)?$
           msg: the global logger writes past the writers you were given
+
+        - pattern: ^testing\.\w+\.Skip(f|Now)?$
+          msg: a skipped test proves nothing; fix it or delete it
 
     depguard:
       rules:
-        # The domain and the application do no input or output.
+        # The domain and the application do no input or output, and neither
+        # do their tests: a fake is enough for them.
         core:
           list-mode: lax
           files:
             - "**/internal/domain/**"
             - "**/internal/app/**"
-            - "!$test"
           # A deny list, not an allowlist: it names the standard packages
           # that reach outside the program. Entries match by prefix.
           allow:
@@ -113,6 +116,22 @@ linters:
               desc: running programs belongs to adapters
             - pkg: net/http
               desc: the network belongs to adapters; a port calls the application
+
+        # The assembly creates adapters and connects the layers. It talks to
+        # nobody itself.
+        assembly:
+          list-mode: lax
+          files:
+            - "**/cmd/**"
+          allow:
+            - net/netip
+          deny:
+            - pkg: net
+              desc: the network belongs to adapters
+            - pkg: os/exec
+              desc: running programs belongs to adapters
+            - pkg: database/sql
+              desc: storage belongs to adapters
 
   exclusions:
     # A "generated" header must not hide a file from the linters.

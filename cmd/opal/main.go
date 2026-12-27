@@ -14,15 +14,12 @@ import (
 	"github.com/OPAL-vpn/opal-core/internal/ports/cli"
 )
 
-// version is set at build time with -ldflags "-X main.version=...".
-var version = "dev"
-
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 
 	application := app.Application{
 		Queries: app.Queries{
-			Version: query.NewVersionHandler(buildinfo.New(version)),
+			Version: query.NewVersionHandler(buildinfo.New()),
 		},
 	}
 

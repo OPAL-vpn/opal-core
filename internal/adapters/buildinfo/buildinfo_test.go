@@ -7,11 +7,13 @@ import (
 	"github.com/OPAL-vpn/opal-core/internal/adapters/buildinfo"
 )
 
-func TestBuildInfo(t *testing.T) {
-	got := buildinfo.New("1.2.3").BuildInfo()
+// A test binary carries no version and no commit, so this pins the fallbacks.
+// The real values are checked on a real build in tools/gatetest.
+func TestBuildInfoWithoutRecordedVersion(t *testing.T) {
+	got := buildinfo.New().BuildInfo()
 
-	if got.Version != "1.2.3" {
-		t.Errorf("version: got %q, want %q", got.Version, "1.2.3")
+	if got.Version != "dev" {
+		t.Errorf("version: got %q, want %q", got.Version, "dev")
 	}
 	if got.GoVersion != runtime.Version() {
 		t.Errorf("go version: got %q, want %q", got.GoVersion, runtime.Version())

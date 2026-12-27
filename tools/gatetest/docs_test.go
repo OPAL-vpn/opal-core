@@ -2,6 +2,7 @@ package gatetest
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -36,6 +37,29 @@ func TestRequiredDocsExist(t *testing.T) {
 func TestClaudeFileImportsAgents(t *testing.T) {
 	if got := readDoc(t, "CLAUDE.md"); got != "@AGENTS.md\n" {
 		t.Fatalf("CLAUDE.md must be exactly %q, got %q", "@AGENTS.md\n", got)
+	}
+}
+
+// Agents also read instruction files from subdirectories. One there would not
+// be protected by the code owners file.
+func TestAgentInstructionsLiveInTheRoot(t *testing.T) {
+	root := repoRoot(t)
+
+	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.Name() == ".git" || entry.Name() == ".bin" {
+			return filepath.SkipDir
+		}
+		if name := entry.Name(); (name == "AGENTS.md" || name == "CLAUDE.md") && filepath.Dir(path) != root {
+			t.Errorf("%s: instructions for agents live only in the root of the repository", path)
+		}
+
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }
 

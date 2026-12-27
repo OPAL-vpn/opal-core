@@ -63,10 +63,14 @@ done <<<"$owners"
 # Every added comment that switches a linter off deserves a look.
 suppressions="$(git diff --no-renames "$base...HEAD" -- '*.go' | grep -c -E '^\+.*//[[:space:]]*nolint' || true)"
 
+# A test that disappears takes its promise with it.
+removed="$(git diff --no-renames "$base...HEAD" -- '*_test.go' | grep -c -E '^-func (Test|Fuzz)' || true)"
+
 echo "Changed lines: $lines"
 echo "Layers touched: $layers"
 echo "Protected paths touched: ${protected:-none}"
 echo "Linter suppressions added: $suppressions"
+echo "Tests removed or renamed: $removed"
 
 if [ "$lines" -gt "$limit" ]; then
 	echo "::warning::This change is $lines lines; consider a stack of pull requests."

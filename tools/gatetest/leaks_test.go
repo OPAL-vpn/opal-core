@@ -82,6 +82,8 @@ func TestLeakRules(t *testing.T) {
 		"j.go":                   "package a\n\nconst m = \"" + foreignMail + "\"\n",
 		"k.txt":                  "listen " + foreignV6 + "\n",
 		"l.go":                   "package a\n\nconst u = \"http:" + "//[" + foreignV6 + "]:8080/\"\n",
+		"r.md":                   "server node1.corp-internal" + ".ai\n",
+		"s.go":                   "package a\n\nconst h = \"db.corp-internal" + ".internal:5432\"\n",
 		"m/Makefile":             "HOST := " + foreignHost + "\n",
 		"n.ini":                  "host = " + foreignHost + "\n",
 		".env.local":             "HOST=" + foreignHost + "\n",
@@ -127,6 +129,8 @@ func TestLeakRules(t *testing.T) {
 		"vendor/a/b.go ipv4-address":          true,
 		"docs/node_modules/x.md ipv4-address": true,
 		"p.go ipv4-address":                   true,
+		"r.md hostname-text":                  true,
+		"s.go hostname-go-string":             true,
 		"q.go url-host":                       true,
 	})
 }
