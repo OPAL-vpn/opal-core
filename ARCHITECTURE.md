@@ -27,9 +27,9 @@ that implements it.
 
 ## Packages
 
-Only the `version` scenario exists today, and the domain is being written ahead
-of the scenarios. This is where the rest will live; every other package appears
-together with the first scenario that needs it.
+The domain and the `version` scenario exist today. This is where the rest will
+live; every other package appears together with the first scenario that needs
+it.
 
 ```
 cmd/opal/main.go          the assembly, the only place where things are wired
