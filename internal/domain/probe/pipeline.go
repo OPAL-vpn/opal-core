@@ -39,8 +39,9 @@ type Requester interface {
 //	}
 type Pipeline []Step
 
-// Run passes the profiles through the steps, one profile at a time, and returns
-// those that are left. An empty result without an error means that no profile
+// Run passes the profiles through the steps and returns those that are left. A
+// step gets all profiles left by the step before it and tries them one after
+// another. An empty result without an error means that no profile
 // passed. Run stops with an error and no candidates only if ctx is cancelled or
 // if Repeat comes before HTTP (ErrNoRequest).
 func (p Pipeline) Run(ctx context.Context, net Requester, profiles []subscription.Profile) ([]Candidate, error) {
