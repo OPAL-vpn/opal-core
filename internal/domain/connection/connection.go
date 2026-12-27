@@ -1,0 +1,107 @@
+// Package connection describes the connection of this machine: whether it is
+// up, through which profile, where it listens and why it went down.
+package connection
+
+import (
+	"time"
+
+	"github.com/OPAL-vpn/opal-core/internal/domain/fault"
+	"github.com/OPAL-vpn/opal-core/internal/domain/subscription"
+)
+
+const (
+	// ErrAlreadyConnected means the connection is up and is exactly the one
+	// asked for. There is nothing to do.
+	ErrAlreadyConnected = fault.Code("already-connected")
+	// ErrConnectedToOther means the connection is up with another profile,
+	// other profile content or another proxy. Disconnect first.
+	ErrConnectedToOther = fault.Code("connected-to-another")
+	// ErrNotConnected means there is nothing to disconnect.
+	ErrNotConnected = fault.Code("not-connected")
+	// ErrUnknownReason means a reason that is not one of the constants of this
+	// package.
+	ErrUnknownReason = fault.Code("unknown-reason")
+)
+
+// Reason says why a connection went down.
+type Reason string
+
+const (
+	// Requested means the user asked for it.
+	Requested Reason = "requested"
+	// SubscriptionExpired means the subscription ended while connected.
+	SubscriptionExpired Reason = "subscription-expired"
+	// SessionRevoked means the server no longer accepts the session.
+	SessionRevoked Reason = "session-revoked"
+	// EngineFailed means the engine stopped by itself.
+	EngineFailed Reason = "engine-failed"
+)
+
+// Connection is either down or up; the zero value is down. A command that
+// returns an error leaves it as it was.
+type Connection struct {
+	up      bool
+	profile subscription.Profile
+	proxy   Proxy
+	reason  Reason
+}
+
+// Connect brings the connection up through the named profile of the
+// subscription. An expired subscription or an unknown name is refused with the
+// error of subscription.Subscription.Choose.
+func (c *Connection) Connect(s subscription.Subscription, name string, p Proxy, now time.Time) error {
+	if !p.local() {
+		return ErrNotLoopback
+	}
+
+	profile, err := s.Choose(name, now)
+	if err != nil {
+		return err
+	}
+
+	if c.up {
+		if c.isThrough(profile, p) {
+			return ErrAlreadyConnected
+		}
+
+		return ErrConnectedToOther
+	}
+
+	*c = Connection{up: true, profile: profile, proxy: p}
+
+	return nil
+}
+
+// Disconnect takes the connection down and remembers why.
+func (c *Connection) Disconnect(why Reason) error {
+	switch why {
+	case Requested, SubscriptionExpired, SessionRevoked, EngineFailed:
+	default:
+		return ErrUnknownReason
+	}
+
+	if !c.up {
+		return ErrNotConnected
+	}
+
+	*c = Connection{reason: why}
+
+	return nil
+}
+
+// Up reports whether the connection is up.
+func (c Connection) Up() bool { return c.up }
+
+// Profile returns the profile in use; the zero value while down.
+func (c Connection) Profile() subscription.Profile { return c.profile }
+
+// Proxy returns the local addresses in use; the zero value while down.
+func (c Connection) Proxy() Proxy { return c.proxy }
+
+// Reason returns why the connection went down. It is empty while the
+// connection is up and before the first one.
+func (c Connection) Reason() Reason { return c.reason }
+
+func (c Connection) isThrough(profile subscription.Profile, p Proxy) bool {
+	return c.proxy == p && c.profile.Name() == profile.Name() && c.profile.SameContent(profile)
+}
