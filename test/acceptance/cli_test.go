@@ -8,7 +8,7 @@ import (
 func TestVersion(t *testing.T) {
 	got := run(t, "version")
 
-	want := result{stdout: "app 1.2.3 (commit abc1234, go1.27.5)\n", code: 0}
+	want := result{stdout: "opal 1.2.3 (commit abc1234, go1.27.5)\n", code: 0}
 	if got != want {
 		t.Fatalf("got %+v, want %+v", got, want)
 	}
@@ -37,7 +37,7 @@ func TestHelp(t *testing.T) {
 func TestUnknownCommand(t *testing.T) {
 	got := run(t, "nope")
 
-	want := result{stderr: "error: unknown command \"nope\" for \"app\"\n", code: 2}
+	want := result{stderr: "error: unknown command \"nope\" for \"opal\"\n", code: 2}
 	if got != want {
 		t.Fatalf("got %+v, want %+v", got, want)
 	}
@@ -56,7 +56,7 @@ func TestCompletions(t *testing.T) {
 		t.Run(shell, func(t *testing.T) {
 			got := run(t, "completions", shell)
 
-			if got.code != 0 || !strings.Contains(got.stdout, "app") {
+			if got.code != 0 || !strings.Contains(got.stdout, "opal") {
 				t.Fatalf("want code 0 and a script naming the program, got code %d, stderr %q", got.code, got.stderr)
 			}
 		})

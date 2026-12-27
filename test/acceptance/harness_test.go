@@ -37,7 +37,7 @@ func run(t *testing.T, args ...string) result {
 	}
 
 	var stdout, stderr bytes.Buffer
-	code := cli.Run(context.Background(), "app", args, &stdout, &stderr, application)
+	code := cli.Run(context.Background(), "opal", args, &stdout, &stderr, application)
 
 	return result{stdout: stdout.String(), stderr: stderr.String(), code: code}
 }
