@@ -54,6 +54,8 @@ func TestArchGates(t *testing.T) {
 	m := modulePath(t)
 	leaf, cobra := m+"/internal/adapters/leaf", "github.com/spf13/cobra"
 
+	const rapid = "pgregory.net/rapid"
+
 	// The engine is not a dependency yet, so an empty module stands in for it.
 	const engine = "github.com/xtls/xray-core"
 	stubModule(t, dir, engine, "core")
@@ -67,6 +69,7 @@ func TestArchGates(t *testing.T) {
 		"internal/ports/cli/a5.go":           blankImport("cli", leaf),
 		"internal/adapters/leaf2/a6.go":      blankImport("leaf2", m+"/internal/ports/cli"),
 		"internal/adapters/leaf2/a8.go":      blankImport("leaf2", cobra),
+		"internal/adapters/leaf/a13.go":      blankImport("leaf", rapid),
 		"internal/adapters/leaf/a12.go":      blankImport("leaf", engine+"/core"),
 		"internal/util/a9.go":                "package util\n",
 		"internal/app/other/a10.go":          "package other\n",
@@ -97,6 +100,7 @@ func TestArchGates(t *testing.T) {
 		"/internal/ports/cli/a5.go -> " + leaf:                           true,
 		"/internal/adapters/leaf2/a6.go -> " + m + "/internal/ports/cli": true,
 		"/internal/adapters/leaf2/a8.go -> " + cobra:                     true,
+		"/internal/adapters/leaf/a13.go -> " + rapid:                     true,
 		// Only the one adapter that embeds the engine may import it; until
 		// that adapter exists, nobody may.
 		"/internal/adapters/leaf/a12.go -> " + engine + "/core": true,

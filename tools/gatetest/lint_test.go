@@ -29,6 +29,14 @@ func lint(t *testing.T, dir string) (int, map[string]bool) {
 	return code, issues
 }
 
+// revealSecret is a Go file that reads the real value of a secret.
+func revealSecret(t *testing.T, pkg string) string {
+	t.Helper()
+
+	return "package " + pkg + "\n\nimport \"" + modulePath(t) + "/internal/domain/secret\"\n\n" +
+		"// Shown gives a secret away.\nfunc Shown(v secret.Value) string { return v.Reveal() }\n"
+}
+
 func TestLintCleanTree(t *testing.T) {
 	code, issues := lint(t, copyTree(t))
 	if code != 0 || len(issues) != 0 {
@@ -68,6 +76,16 @@ func TestLintGates(t *testing.T) {
 		"internal/ports/cli/c20.go":          "package cli\n\nimport \"log/slog\"\n\n// C20 uses the global logger.\nfunc C20() { slog.Info(\"x\") }\n",
 		"internal/adapters/leaf/ok3_test.go": blankImport("leaf_test", "net/http/httptest"),
 
+		// Only adapters see the real value of a secret, and the property
+		// testing library stays in tests.
+		"internal/domain/c21/c21.go":      revealSecret(t, "c21"),
+		"internal/ports/cli/c22.go":       revealSecret(t, "cli"),
+		"internal/app/query/c24.go":       revealSecret(t, "query"),
+		"cmd/leak/c25.go":                 revealSecret(t, "leak"),
+		"internal/adapters/leaf/ok4.go":   revealSecret(t, "leaf"),
+		"internal/domain/c23/c23.go":      blankImport("c23", "pgregory.net/rapid"),
+		"internal/domain/ok5/ok5_test.go": blankImport("ok5_test", "pgregory.net/rapid"),
+
 		// Files a single lint run would not see: another build tag, another
 		// platform, a "generated" header.
 		"internal/domain/t1/t1.go":             "//go:build !gates\n\n" + blankImport("t1", "os"),
@@ -102,6 +120,11 @@ func TestLintGates(t *testing.T) {
 		"internal/app/query/c18_test.go depguard":       true,
 		"internal/ports/cli/c19_test.go forbidigo":      true,
 		"internal/ports/cli/c20.go forbidigo":           true,
+		"internal/domain/c21/c21.go forbidigo":          true,
+		"internal/ports/cli/c22.go forbidigo":           true,
+		"internal/app/query/c24.go forbidigo":           true,
+		"cmd/leak/c25.go forbidigo":                     true,
+		"internal/domain/c23/c23.go depguard":           true,
 		"internal/domain/t1/t1.go depguard":             true,
 		"internal/domain/t2/t2_linux_arm64.go depguard": true,
 		"internal/domain/t3/t3_darwin.go depguard":      true,

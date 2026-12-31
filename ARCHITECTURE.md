@@ -27,12 +27,15 @@ that implements it.
 
 ## Packages
 
-Only the `version` scenario exists today. This is where the rest will live;
-a package appears together with the first scenario that needs it.
+Only the `version` scenario exists today, and the domain is being written ahead
+of the scenarios. This is where the rest will live; every other package appears
+together with the first scenario that needs it.
 
 ```
 cmd/opal/main.go          the assembly, the only place where things are wired
 internal/domain/
+    fault/                errors known by a stable name
+    secret/               a value that never prints
     session/              a sign-in in progress, a session
     subscription/         a subscription and its profiles
     connection/           a connection and the local proxy it listens on
@@ -52,7 +55,11 @@ internal/adapters/
 ```
 
 A secret — a token, the data of a profile — is kept in a type that prints and
-serialises as a placeholder. Only an explicit method returns the real value.
+serialises as a placeholder. Only an explicit method, `Reveal`, returns the
+real value, and only adapters call it.
+
+A command reports its outcome as an error with a stable code. See
+[0012](docs/decisions/0012-report-the-outcome-of-a-command-as-a-code.md).
 
 ## The engine port
 
@@ -102,6 +109,8 @@ The machine-readable form of this table is `.go-arch-lint.yml`.
 | A library is used only by the layer it was granted to | `make arch` (`vendors`, `canUse`) |
 | The domain and the application, tests included, do not import the standard packages for the network, the disk, processes, logging and randomness listed in `.golangci.yml` | `make lint` (depguard) |
 | Only adapters, the assembly and tests call the clock functions listed in `.golangci.yml` | `make lint` (forbidigo) |
+| Only adapters and tests call `Reveal` on a secret | `make lint` (forbidigo) |
+| The property testing library is imported by tests of the domain only | `make lint` (depguard), `make arch` |
 | Only the assembly uses the standard streams and `os.Exit`; nobody uses the global loggers | `make lint` (forbidigo) |
 | A port does not start programs and does not import `net/http` | `make lint` (depguard) |
 | The proxy engine is imported by one adapter; until that adapter exists, by nobody | `make arch` (`vendors`, `canUse`) |
@@ -128,6 +137,9 @@ A tool checks what it was told to. These are left to the reviewer:
 - **The import rules are a deny list.** A standard package that reaches
   outside the program and is not listed in `.golangci.yml` passes. So does a
   function that touches the clock or the disk from an allowed package.
+- **`Reveal` is recognised by the type it is called on.** Code that embeds a
+  secret into another type, or puts it into an interface of its own, and calls
+  the method through that passes.
 - **Host names are recognised by shape.** In Go code only a string that is a
   host name and nothing else is caught; a host inside a longer string or a
   comment is not. Elsewhere only the listed file types are read, and only the
@@ -166,6 +178,12 @@ A tool checks what it was told to. These are left to the reviewer:
 | Acceptance | `test/acceptance/` | A scenario, driven through a port, with fake adapters |
 | Unit | next to the code | The behaviour of one package through its exported surface |
 | Canary | `tools/gatetest/` | That each check catches a planted violation |
+
+Some unit tests of the domain state a property, and
+[rapid](https://pkg.go.dev/pgregory.net/rapid) looks for a counterexample. The
+inputs are new on every run, so such a test can fail on a change that has
+nothing to do with it. The failure is still a real defect: the output says how
+to repeat it, and the example becomes an ordinary test.
 
 A test pins behaviour, not implementation: it goes through the entrance of a
 layer, not into its insides.
